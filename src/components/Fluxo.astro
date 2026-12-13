@@ -1,0 +1,349 @@
+---
+// Diagrama do produto: do Ergon ao navegador. Faixas = onde cada parte roda; setas = o caminho do dado.
+import Icone from './Icone.astro';
+
+const secad = [
+  {
+    icone: 'banco',
+    titulo: 'Ergon (Oracle 11g)',
+    texto: 'Sistema de folha: lançamentos, resumos gravados, catálogo de folhas e registro de cada cálculo.',
+  },
+  {
+    icone: 'codigo',
+    titulo: 'Scripts de extração',
+    texto: 'SQL Developer, só leitura: Script A (cadastros, prévias, cálculos) e Script B, mês a mês, fora do expediente.',
+  },
+  {
+    icone: 'documento',
+    titulo: 'Arquivos CSV agregados',
+    texto: 'Totais por folha, órgão, perfil e rubrica. Nenhum nome, matrícula ou CPF.',
+  },
+  {
+    icone: 'pasta',
+    titulo: 'Pasta da equipe',
+    texto: 'Os CSVs originais, nunca editados, que seguem para o servidor.',
+  },
+];
+
+const servidor = [
+  {
+    icone: 'conferir',
+    titulo: 'Carregador (Python)',
+    texto: 'Arquivo inteiro ou nada; confere cada folha com a versão final do Ergon.',
+  },
+  {
+    icone: 'banco',
+    titulo: 'PostgreSQL 18',
+    texto: 'Fatos da folha, registro das cargas e visões SQL com as regras de negócio: o contrato com a API.',
+  },
+  {
+    icone: 'servidor',
+    titulo: 'API (Node.js)',
+    texto: 'Só leitura das visões; relatórios em PDF; assistente com ferramentas e verificador de números.',
+  },
+  {
+    icone: 'cadeado',
+    titulo: 'Nginx e Tailscale Serve',
+    texto: 'Servem o painel web (React) e repassam /api, com HTTPS só na rede privada da equipe.',
+  },
+];
+---
+
+<figure class="fluxo">
+  <div class="zona">
+    <p class="zona-titulo"><Icone nome="rede" />Rede da SECAD/TO, por VPN</p>
+    <ol class="cadeia">
+      {
+        secad.map((no) => (
+          <li class="no">
+            <span class="no-icone">
+              <Icone nome={no.icone} />
+            </span>
+            <strong>{no.titulo}</strong>
+            <span>{no.texto}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <p class="ponte"><Icone nome="abaixo" /><span>Cópia para o servidor, conferida pela impressão digital SHA-256</span></p>
+
+  <div class="zona zona-servidor">
+    <p class="zona-titulo"><Icone nome="servidor" />Servidor do projeto (UFT): Ubuntu, Docker e placa de vídeo RTX 3060</p>
+    <ol class="cadeia">
+      {
+        servidor.map((no) => (
+          <li class="no">
+            <span class="no-icone">
+              <Icone nome={no.icone} />
+            </span>
+            <strong>{no.titulo}</strong>
+            <span>{no.texto}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <ul class="apoio">
+      <li class="no no-apoio apoio-previsao">
+        <span class="no-ligacao">grava as previsões no PostgreSQL</span>
+        <span class="no-icone"><Icone nome="tendencia" /></span>
+        <strong>Modelo de previsão (Python)</strong>
+        <span>Ingênuos, ETS, Theta e ARIMA, escolhidos por backtest; refeito a cada carga.</span>
+      </li>
+      <li class="no no-apoio apoio-ia">
+        <span class="no-ligacao">chamados pela API</span>
+        <span class="no-icone"><Icone nome="chip" /></span>
+        <strong>Modelos de IA locais (llama.cpp)</strong>
+        <span>Gemma-4-12B (conversa) e BGE-M3 (busca na documentação), na placa de vídeo.</span>
+      </li>
+    </ul>
+  </div>
+
+  <p class="ponte"><Icone nome="abaixo" /><span>HTTPS só na rede privada da equipe (tailnet)</span></p>
+
+  <div class="zona zona-equipe">
+    <p class="zona-titulo"><Icone nome="pessoas" />Equipe e gestores</p>
+    <ol class="cadeia cadeia-unica">
+      <li class="no">
+        <span class="no-icone"><Icone nome="tela" /></span>
+        <strong>Painel web no navegador</strong>
+        <span>No computador ou no celular: nove abas, com o assistente em todas as telas.</span>
+      </li>
+    </ol>
+  </div>
+
+  <figcaption>
+    O produto, do Ergon ao painel: nenhum dado individual sai do sistema de folha, e nada sai da rede da equipe.
+    Adaptado da Figura 1 do relatório técnico.
+  </figcaption>
+</figure>
+
+<style>
+  .fluxo {
+    margin: 0;
+  }
+
+  .zona {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: 14px;
+    padding: 1rem 1.1rem 1.2rem;
+    box-shadow: var(--sombra);
+  }
+
+  .zona-servidor {
+    border-color: #b7c7d9;
+    background: linear-gradient(180deg, #f5f8fc 0, #ffffff 120px);
+  }
+
+  .zona-equipe {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: #fff;
+  }
+
+  .zona-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .zona-titulo :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .zona-equipe .zona-titulo {
+    color: #c9d6e4;
+  }
+
+  .cadeia {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .no {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.85rem 0.9rem 0.9rem;
+    border: 1px solid var(--linha);
+    border-radius: 10px;
+    background: var(--superficie);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--tinta-2);
+  }
+
+  .no strong {
+    color: var(--navy-900);
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+
+  .no-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--navy-100);
+    color: var(--navy-800);
+    margin-bottom: 0.2rem;
+  }
+
+  .no-icone :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .zona-equipe .no {
+    background: var(--navy-700);
+    border-color: var(--dourado);
+    color: #e3eaf2;
+  }
+
+  .zona-equipe .no strong {
+    color: #fff;
+  }
+
+  .zona-equipe .no-icone {
+    background: rgb(255 255 255 / 12%);
+    color: var(--dourado-claro);
+  }
+
+  /* Setas entre os nós de uma faixa */
+  .cadeia > .no + .no::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1.35rem;
+    width: 2px;
+    height: 1.1rem;
+    background: var(--navy-700);
+    transform: translateX(-50%);
+  }
+
+  .cadeia > .no + .no::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.45rem;
+    border: 6px solid transparent;
+    border-top-color: var(--navy-700);
+    transform: translate(-50%, 0);
+  }
+
+  .apoio {
+    list-style: none;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .no-apoio {
+    border-style: dashed;
+    border-color: #9fb3c8;
+    background: #fbfcfe;
+  }
+
+  .no-ligacao {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .ponte {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0.55rem 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy-800);
+    text-align: center;
+  }
+
+  .ponte :global(svg) {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--dourado);
+  }
+
+  .fluxo figcaption {
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  /* Telas largas: cada faixa vira uma linha, da esquerda para a direita */
+  @media (min-width: 820px) {
+    .cadeia {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .cadeia-unica {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .cadeia > .no + .no::before {
+      left: -1.35rem;
+      top: 50%;
+      width: 1.1rem;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    .cadeia > .no + .no::after {
+      left: -0.45rem;
+      top: 50%;
+      border-top-color: transparent;
+      border-left-color: var(--navy-700);
+      transform: translate(0, -50%);
+    }
+
+    .apoio {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .apoio-previsao {
+      grid-column: 2;
+    }
+
+    .apoio-ia {
+      grid-column: 3;
+    }
+
+    /* Ligação vertical do apoio até a cadeia */
+    .no-apoio::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -1.4rem;
+      height: 1.4rem;
+      border-left: 2px dashed #9fb3c8;
+    }
+  }
+</style>

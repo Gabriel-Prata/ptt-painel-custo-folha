@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { pdf } from '../data/site';
+---
+
+<Base titulo="Página não encontrada · Painel do Custo da Folha" semMenu>
+  <section class="secao nao-encontrada" aria-labelledby="titulo-404">
+    <div class="secao-interna">
+      <p class="rotulo">Erro 404</p>
+      <h1 id="titulo-404">Página não encontrada</h1>
+      <p class="lead">O endereço pedido não existe neste site. O conteúdo está todo na página inicial.</p>
+      <div class="botoes">
+        <a class="botao botao-primario" href="/">Ir para a página inicial</a>
+        <a class="botao botao-secundario" href={pdf.href}>Baixar o relatório técnico (PDF)</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nao-encontrada {
+    min-height: 70vh;
+    display: grid;
+    align-items: center;
+    border-top: 0;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .botoes {
+    margin-top: 1.5rem;
+  }
+</style>

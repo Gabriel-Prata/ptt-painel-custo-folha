@@ -1,0 +1,234 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import GraficoSerie from '../GraficoSerie.astro';
+import BarrasMape from '../BarrasMape.astro';
+import { previsao } from '../../data/serie';
+import { milhoes } from '../../lib/formato';
+import abaPrevisao from '../../assets/figuras/painel-previsao.png';
+
+const modelos = [
+  ['Ingênuo (m−1)', 'Repete o último mês', 'Mês inteiro'],
+  ['Ingênuo sazonal (m−12)', 'Repete o mesmo mês do ano anterior', 'Mês inteiro'],
+  [
+    'Ingênuo + 13º',
+    'Repete o último mês, mais a parcela do 13º em dezembro; é a referência da regra do campeão',
+    'Custo sem a folha 13',
+  ],
+  ['ETS', 'Suavização exponencial com tendência amortecida, sem sazonalidade', 'Custo sem a folha 13'],
+  ['Theta', 'Método Theta, sem dessazonalizar', 'Custo sem a folha 13'],
+  [
+    'ARIMA',
+    'ARIMA(1,1,0) com deriva e dois indicadores de calendário: junho (férias coletivas) e março (Plansaúde)',
+    'Custo sem a folha 13',
+  ],
+];
+
+const metricas = [
+  ['ARIMA', 'R$ 15,6 mi', '2,4%', '0,28', '−R$ 0,2 mi', '7 de 9'],
+  ['Theta', 'R$ 20,9 mi', '3,2%', '0,37', '−R$ 6,9 mi', '6 de 9'],
+  ['Ingênuo + 13º', 'R$ 21,0 mi', '3,2%', '0,38', '−R$ 9,4 mi', '6 de 9'],
+  ['ETS', 'R$ 22,2 mi', '3,4%', '0,40', '−R$ 7,1 mi', '4 de 9'],
+  ['Ingênuo (m−1)', 'R$ 44,9 mi', '7,3%', '0,84', 'R$ 14,5 mi', '5 de 9'],
+  ['Ingênuo sazonal (m−12)', 'R$ 84,1 mi', '12,8%', '1,48', '−R$ 84,1 mi', '2 de 9'],
+];
+---
+
+<Secao id="previsao" numero="06" rotulo="Previsão" titulo="Previsão do custo: simples, testada e sempre provisória">
+  <p class="lead" slot="lead">
+    O painel estima o custo total dos próximos três meses, com uma faixa de incerteza, para o gestor antecipar o valor a
+    empenhar. A série tem só 33 meses e dois dezembros, então modelos simples concorrem num teste honesto em meses
+    passados, e um modelo mais elaborado só entra se ganhar dos métodos ingênuos.
+  </p>
+
+  <GraficoSerie />
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">Seis concorrentes e o 13º à parte</h3>
+      <p>
+        A série é curta e cheia de acidentes: o 13º salário em dezembro (o custo sobe 34,2% sobre novembro em 2024 e 36,9% em
+        2025), os contratos temporários do ano letivo, as férias coletivas de junho e os degraus de alíquota e de reajuste.
+        Com tão poucos meses, modelos complexos tendem a decorar o passado em vez de aprender o padrão.
+      </p>
+      <p>
+        O pico de dezembro não é um padrão que um modelo aprenda com dois exemplos, mas é previsível por uma regra: a folha 13
+        guarda uma razão estável com o resto do custo do mês. Por isso quatro modelos trabalham sobre o custo sem a folha 13
+        e somam a parcela do 13º só quando o mês previsto é dezembro.
+      </p>
+      <details class="mais">
+        <summary>Os modelos comparados</summary>
+        <div class="corpo">
+          <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Os modelos de previsão">
+            <table>
+              <caption class="visualmente-oculto">Os modelos de previsão comparados</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Modelo</th>
+                  <th scope="col">Como prevê</th>
+                  <th scope="col">Sobre que série</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  modelos.map(([modelo, como, serie]) => (
+                    <tr>
+                      <th scope="row">{modelo}</th>
+                      <td>{como}</td>
+                      <td>{serie}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="texto-pequeno">Todos da biblioteca statsmodels, em Python (SEABOLD; PERKTOLD, 2010).</p>
+        </div>
+      </details>
+    </div>
+    <div>
+      <h3 class="sem-margem">O teste: backtest com origem móvel</h3>
+      <p>
+        Cada modelo é posto a prever meses que já aconteceram, como se estivesse no passado. Na primeira origem, treina com
+        os primeiros 24 meses e prevê os três seguintes; na seguinte, treina com 25, e assim por diante. Com 33 meses, são 9
+        previsões um mês à frente. Nenhuma previsão usa dado do futuro.
+      </p>
+      <div class="nota">
+        <span class="nota-titulo">A regra do campeão</span>
+        <p>
+          Campeão é o modelo com o menor erro percentual (MAPE) um mês à frente, desde que o erro em reais (MAE) dele seja
+          pelo menos 10% menor que o do ingênuo + 13º. Senão, o campeão é o próprio ingênuo + 13º. A margem existe para que um
+          modelo mais complexo só substitua o ingênuo quando ganhar por uma diferença que valha a complexidade.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="duas-colunas bloco">
+    <BarrasMape />
+    <div>
+      <h3 class="sem-margem">O resultado</h3>
+      <p>
+        O ARIMA errou em média <strong>2,4%</strong>, ou R$ 15,6 mi por mês. O MAE dele é 25,8% menor que o do ingênuo + 13º
+        (R$ 21,0 mi), mais que os 10% exigidos: por isso é o campeão. O viés é quase nulo, e o valor real caiu dentro da faixa
+        de 80% em 7 das 9 previsões. Três meses à frente, o erro sobe para 6,2%.
+      </p>
+      <p>
+        No teste à parte de dezembro, com o treino que havia em novembro de 2025, o campeão errou o dezembro de 2025 em 1,4%,
+        o que confirma a regra do 13º. Sem ela, o ingênuo errou o mesmo mês em 26,9%.
+      </p>
+    </div>
+  </div>
+
+  <details class="mais">
+    <summary>Desempenho de todos os modelos, um mês à frente</summary>
+    <div class="corpo">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Desempenho dos modelos no backtest">
+        <table>
+          <caption class="visualmente-oculto">Desempenho dos modelos no backtest, um mês à frente, custo total</caption>
+          <thead>
+            <tr>
+              <th scope="col">Modelo</th>
+              <th scope="col" class="num">MAE</th>
+              <th scope="col" class="num">MAPE</th>
+              <th scope="col" class="num">MASE</th>
+              <th scope="col" class="num">Viés</th>
+              <th scope="col" class="num">Na faixa de 80%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metricas.map(([modelo, mae, mape, mase, vies, faixa], i) => (
+                <tr class:list={{ destaque: i === 0 }}>
+                  <th scope="row">{modelo}</th>
+                  <td class="num">{mae}</td>
+                  <td class="num">{mape}</td>
+                  <td class="num">{mase}</td>
+                  <td class="num">{vies}</td>
+                  <td class="num">{faixa}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="texto-pequeno">
+        MASE abaixo de 1 indica erro menor que o do ingênuo sazonal dentro do treino. Viés negativo: o modelo subestima.
+      </p>
+    </div>
+  </details>
+
+  <h3>A previsão dos próximos meses</h3>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Previsão do custo total">
+    <table>
+      <caption class="visualmente-oculto">Previsão do custo total, com os dados até set/2026</caption>
+      <thead>
+        <tr>
+          <th scope="col">Mês</th>
+          <th scope="col" class="num">Custo total previsto</th>
+          <th scope="col" class="num">Faixa de 80%</th>
+          <th scope="col" class="num">Faixa de 95%</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          previsao.map((p) => (
+            <tr>
+              <th scope="row">
+                {p.mes}
+                {p.nota && <span class="nota-mes"> ({p.nota})</span>}
+              </th>
+              <td class="num">{milhoes(p.valor)}</td>
+              <td class="num">
+                {milhoes(p.faixa80[0])} a {milhoes(p.faixa80[1])}
+              </td>
+              <td class="num">
+                {milhoes(p.faixa95[0])} a {milhoes(p.faixa95[1])}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="duas-colunas bloco-pequeno">
+    <div class="nota sem-margem-nota">
+      <span class="nota-titulo">Estimativa provisória</span>
+      <p>
+        Toda previsão aparece no painel com o aviso “estimativa provisória, modelo treinado com 33 meses”. A avaliação só deixa
+        de ser preliminar com 36 previsões um mês à frente e 3 dezembros entre os meses testados; hoje são 9 e 0. A carga de 2021
+        a 2023 vai mais que dobrar a série e trazer três dezembros a mais.
+      </p>
+    </div>
+    <Figura
+      src={abaPrevisao}
+      alt="Aba Previsão do painel: avisos de estimativa provisória e de avaliação preliminar, botões para escolher o que prever e o gráfico do custo total real com a previsão do ARIMA para os três meses seguintes e as faixas de 80% e 95%."
+      legenda="A aba Previsão do painel, pensada para a apresentação do método; pode ser desligada na versão entregue à Secretaria."
+      sizes="(min-width: 1100px) 520px, (min-width: 900px) 45vw, 100vw"
+    />
+  </div>
+</Secao>
+
+<style>
+  .bloco {
+    margin-top: 2.5rem;
+  }
+
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .nota-mes {
+    font-weight: 400;
+    color: var(--tinta-3);
+  }
+
+  .bloco-pequeno {
+    margin-top: 1.5rem;
+  }
+
+  .sem-margem-nota {
+    margin: 0;
+  }
+</style>

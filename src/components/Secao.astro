@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: string;
+  numero: string;
+  rotulo: string;
+  titulo: string;
+  class?: string;
+}
+
+const { id, numero, rotulo, titulo, class: classe } = Astro.props;
+---
+
+<section id={id} class:list={['secao', classe]} aria-labelledby={`${id}-titulo`}>
+  <div class="secao-interna">
+    <header class="cabecalho-secao">
+      <p class="rotulo">{numero} · {rotulo}</p>
+      <h2 id={`${id}-titulo`}>{titulo}</h2>
+      <slot name="lead" />
+    </header>
+    <slot />
+  </div>
+</section>

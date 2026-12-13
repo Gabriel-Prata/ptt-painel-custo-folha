@@ -1,0 +1,431 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import BarraComposicao from '../BarraComposicao.astro';
+import GradeConferencia from '../GradeConferencia.astro';
+import gto0001r from '../../assets/figuras/ergon-gto0001r.png';
+
+const conceitos = [
+  { termo: 'Empenhar', def: 'A despesa orçamentária da folha: a soma da rubrica técnica 9996.' },
+  {
+    termo: 'Patronal',
+    def: 'O que o Estado paga além do bruto, como empregador: RPPS, INSS, FGTS, plano de saúde, previdência de requisitados e vale-transporte.',
+  },
+  {
+    termo: 'Plansaúde de inativos',
+    def: 'O patronal do plano de saúde dos aposentados, cerca de R$ 8,0 mi por mês, numa tabela própria do Ergon, fora do resumo da folha.',
+  },
+  {
+    termo: 'Custo da planilha',
+    def: 'Empenhar + patronal. É o “TOTAL FOLHA 01 TESOURO” da planilha do secretário: R$ 647.433.010,67 na folha normal de set/2026.',
+  },
+  { termo: 'Custo total', def: 'Custo da planilha + Plansaúde de inativos. É a medida padrão do painel.' },
+];
+
+const glossario = [
+  ['Competência', 'Mês de referência da folha, gravado como o dia 1'],
+  ['Folha', 'Cada processamento do mês, numerado (1 normal, 13 décimo terceiro etc.)'],
+  ['Folha consolidada', 'Folha fechada; só as consolidadas entram no custo'],
+  ['Folha técnica', 'Simulação ou cálculo auxiliar (número 20 ou mais); fica fora do custo'],
+  ['Prévia', 'Fotografia da folha antes de fechar (um resumo gravado)'],
+  ['Versão final', 'Último resumo emitido da folha consolidada'],
+  ['Rubrica', 'Item do contracheque; 1xxx rendimentos, 3xxx descontos'],
+  ['Normal, diferença, devolução', 'Valor do mês, retroativo pago agora e estorno; total = normal + diferença − devolução'],
+  ['Líquido', 'Rendimentos − descontos'],
+  ['Empenhar', 'Despesa orçamentária da folha (rubrica 9996)'],
+  ['Patronal', 'Encargos do Estado além do bruto (RPPS, INSS, FGTS, Plansaúde, outros)'],
+  ['Plansaúde de inativos', 'Patronal do plano de saúde dos aposentados, fora do resumo da folha'],
+  ['Custo da planilha', 'Empenhar + patronal'],
+  ['Custo total', 'Custo da planilha + Plansaúde de inativos (padrão do painel)'],
+  ['Servidores', 'Vínculos da folha principal de cada órgão, somados no mês'],
+  ['Órgão 99', 'Todos os órgãos'],
+  ['FUNDEB SEDUC', 'Líquido da Educação nos grupos FUNDEB (regra provisória)'],
+];
+
+const etapas = [
+  ['De onde vem o relatório?', 'De um pacote do Ergon com três funções, uma para cada nível de detalhe das tabelas do projeto.'],
+  ['O que existe no banco?', 'Uma visão única com os lançamentos da folha, e o motivo do patronal incompleto.'],
+  ['As prévias estão no banco?', 'Sim: sete versões da folha normal, iguais às colunas da planilha.'],
+  [
+    'Como saber que a folha fechou?',
+    'Pela data de consolidação e pelo registro de cada cálculo; e onde está a regra correta do patronal.',
+  ],
+  ['Dá para extrair direto da visão?', 'Sim: a consulta agregada reproduz o resumo do Ergon centavo por centavo.'],
+  ['Funciona para o mês inteiro?', 'Piloto de setembro: empenhar exato; faltava só o FGTS no patronal.'],
+  ['O que falta e quanto custa?', 'FGTS corrigido; 16 minutos por mês; empenhar fora da visão.'],
+  ['E os anos antigos?', 'Estão noutra visão, com a mesma estrutura e uma fronteira limpa em janeiro de 2025.'],
+  ['Como rodar sem travar o Ergon?', 'Scripts que gravam os arquivos sozinhos, numa sequência noturna.'],
+  ['Os scripts finais batem?', 'Sim, em setembro, inclusive o FUNDEB da planilha.'],
+  ['Qual é a versão final de cada folha?', 'O último resumo emitido; 175 de 177 folhas consolidadas cobertas.'],
+  ['A carga no banco do projeto confere?', 'Quase toda: 17 divergências pequenas, em análise.'],
+];
+
+const armadilhas = [
+  [
+    'As seções do GTO0001R repetem valores',
+    'Somar o relatório conta indenizações e exercícios anteriores duas vezes',
+    'O projeto refaz o relatório a partir dos lançamentos, com as seções separadas',
+  ],
+  [
+    'O pacote de resumos procura o INSS na rubrica 3012, extinta em 2025',
+    'Patronal dos resumos gravados cerca de R$ 25 mi menor desde janeiro de 2025',
+    'O patronal vem sempre da visão, nunca dos resumos gravados',
+  ],
+  [
+    'O FGTS é uma rubrica informativa (8721)',
+    'Patronal sem o FGTS, se a consulta só olha os lançamentos com valor',
+    'A consulta inclui as linhas informativas para o patronal',
+  ],
+  [
+    'A rubrica do empenho (9996) não está na visão',
+    'Empenhar ausente',
+    'Empenhar da ficha financeira, com o órgão dos créditos bancários',
+  ],
+  [
+    'Duas visões, com fronteira em janeiro de 2025',
+    'A visão “errada” perde o INSS patronal nos meses de sobreposição',
+    'Até dezembro de 2024, a visão antiga; depois, a principal',
+  ],
+  [
+    'Milhares de folhas técnicas no catálogo',
+    'Simulações somadas ao custo',
+    'Só folhas consolidadas e de número menor que 20',
+  ],
+  [
+    'A folha é consolidada, alterada e consolidada de novo',
+    'Versão final errada',
+    'A versão final é o último resumo emitido',
+  ],
+  ['Siglas de órgão repetidas', 'Órgãos diferentes somados juntos', 'O órgão é sempre o código'],
+  [
+    'Patronal com seis casas decimais',
+    'Arredondar órgão por órgão desloca o total em centavos',
+    'Soma sem arredondar e arredonda só o resultado',
+  ],
+];
+
+const rotina = [
+  ['Extração', 'Script B do mês e Script A de novo, no Ergon, fora do expediente.'],
+  ['Arquivos', 'Os CSVs vão para a pasta da equipe e daí para o servidor.'],
+  ['Simulação', 'A carga roda sem tocar no banco e mostra o que vai mudar.'],
+  ['Cópia de segurança', 'Dump do banco antes de qualquer carga.'],
+  ['Carregador', 'Cada arquivo inteiro ou nada; arquivo repetido é pulado.'],
+  ['Conferência', 'Cada folha de cada mês contra a versão final do Ergon.'],
+  ['Referência e testes', 'Valores de set/2026 ao centavo; testes se surgir caso novo.'],
+  ['Retreino e IPCA', 'Previsão refeita e índice de inflação atualizado.'],
+];
+---
+
+<Secao id="dados" numero="04" rotulo="Dados e conferência" titulo="Os dados: do Ergon a uma base conferida">
+  <p class="lead" slot="lead">
+    Ninguém da equipe conhecia o banco do Ergon por dentro. Em cerca de seis semanas, entre outubro e novembro de 2026, a
+    equipe saiu de “não sabemos onde estão os números” para consultas que reproduzem, centavo por centavo, os relatórios
+    oficiais e a planilha do secretário. Depois, transformou essas consultas numa rotina mensal com conferência automática.
+  </p>
+
+  <h3 class="primeiro">Os números que o painel mostra</h3>
+  <div class="duas-colunas">
+    <dl class="conceitos">
+      {
+        conceitos.map((c) => (
+          <div>
+            <dt>{c.termo}</dt>
+            <dd>{c.def}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="coluna-composicao">
+      <BarraComposicao />
+      <p class="texto-pequeno nota-folhas">
+        Cada competência (o mês de referência) tem várias folhas numeradas: a 1 é a folha normal, com cerca de 97% do valor,
+        e a 13 é o décimo terceiro, em dezembro. Só contam as folhas consolidadas. E a folha muda o tempo todo até fechar: só
+        a folha normal de setembro de 2026 teve 588 cálculos e 14 emissões do resumo, 7 delas com valores novos. Para a série
+        histórica vale a versão final de cada folha.
+      </p>
+    </div>
+  </div>
+
+  <details class="mais">
+    <summary>Glossário da folha usado no painel</summary>
+    <div class="corpo">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Glossário da folha">
+        <table>
+          <caption class="visualmente-oculto">Glossário da folha usado no painel</caption>
+          <thead>
+            <tr>
+              <th scope="col">Termo</th>
+              <th scope="col">Significado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              glossario.map(([termo, significado]) => (
+                <tr>
+                  <th scope="row">{termo}</th>
+                  <td>{significado}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <h3>O estudo do Ergon, em doze etapas</h3>
+  <div class="duas-colunas">
+    <div>
+      <p>
+        O Ergon roda sobre um Oracle 11.2.0.4 num servidor IBM AIX, tem 1.354 objetos customizados para o Tocantins e
+        recalcula tudo a cada relatório, lendo mais de um milhão de lançamentos. Uma consulta pesada no expediente afeta
+        quem está trabalhando na folha.
+      </p>
+      <p>
+        Por isso a investigação foi feita em rodadas de consultas leves (catálogo, código-fonte e contagens), cerca de 30 no
+        total, executadas por VPN pela pessoa da equipe com acesso ao Ergon. Os documentos de setembro de 2026 serviram de
+        gabarito: nenhuma consulta foi aceita antes de reproduzir os números deles.
+      </p>
+      <div class="nota">
+        <span class="nota-titulo">A virada do projeto</span>
+        <p>
+          Na etapa 5, uma consulta agregada na visão de lançamentos do Ergon reproduziu o resumo de um órgão pequeno centavo
+          por centavo, e ainda trouxe o INSS patronal que o resumo gravado perdia. Em vez de garimpar milhares de resumos
+          gravados, bastava uma consulta agregada para cada mês consolidado.
+        </p>
+      </div>
+    </div>
+    <Figura
+      src={gto0001r}
+      alt="Primeira página do relatório GTO0001R do Ergon, Resumo geral de rendimentos e descontos, folha normal de setembro de 2026, todos os órgãos: uma linha por rubrica, com quantidade e valor de normal, diferença e devolução, e o total."
+      legenda="O gabarito: primeira página do GTO0001R, folha normal de setembro de 2026, com cada rubrica em quantidade e valor de normal, diferença e devolução."
+      sizes="(min-width: 1100px) 520px, (min-width: 900px) 45vw, 100vw"
+    />
+  </div>
+
+  <ol class="etapas">
+    {
+      etapas.map(([pergunta, resposta], i) => (
+        <li>
+          <span class="etapa-numero">Etapa {i + 1}</span>
+          <strong>{pergunta}</strong>
+          <span>{resposta}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h3>As armadilhas descobertas</h3>
+  <p class="texto">
+    Muitas descobertas foram armadilhas: lugares onde uma extração ingênua daria um número plausível e errado.
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Armadilhas do Ergon e o tratamento no projeto">
+    <table>
+      <caption class="visualmente-oculto">Armadilhas do Ergon e o tratamento no projeto</caption>
+      <thead>
+        <tr>
+          <th scope="col">Armadilha</th>
+          <th scope="col">O que daria errado</th>
+          <th scope="col">Tratamento</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          armadilhas.map(([armadilha, erro, tratamento]) => (
+            <tr>
+              <th scope="row">{armadilha}</th>
+              <td>{erro}</td>
+              <td>{tratamento}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="nota">
+    <span class="nota-titulo">Lição aprendida</span>
+    <p>
+      <strong>Os relatórios são o gabarito, não a fonte.</strong> Ler o relatório pronto teria trazido os erros dele, como o
+      patronal incompleto dos resumos gravados. <strong>Consultas leves primeiro</strong>: catálogo, código-fonte e contagens
+      responderam quase tudo sem pesar no sistema. <strong>Um mês bem conferido vale mais que muitos meses carregados</strong>:
+      setembro de 2026 foi conferido até o último centavo antes de qualquer outro mês entrar no banco.
+    </p>
+  </div>
+
+  <h3>Extração, carga e conferência, todo mês</h3>
+  <div class="duas-colunas">
+    <div>
+      <p>
+        Os scripts rodam no Oracle SQL Developer, só leem o Ergon e gravam arquivos CSV direto numa pasta, só com totais
+        agregados. O Script A traz o catálogo de folhas, os órgãos, o Plansaúde de inativos, as prévias e o registro de
+        cálculos. O Script B extrai uma competência: o valor a empenhar por folha e órgão (cerca de 1,5 minuto) e a folha
+        detalhada por rubrica, com os subtotais de servidores (cerca de 16 minutos). Uma sequência noturna extrai um mês,
+        espera 30 minutos e passa ao seguinte: uma noite de sete horas extrai cerca de oito meses.
+      </p>
+      <p>
+        De janeiro de 2024 a setembro de 2026 foram 71 arquivos, com 474.851 linhas, carregados entre 19 e 23/11/2026. O
+        carregador, em Python:
+      </p>
+      <ul>
+        <li>pula o arquivo já carregado, pela impressão digital SHA-256;</li>
+        <li>substitui o mês inteiro quando chega um arquivo novo, sem duplicar nada;</li>
+        <li>carrega cada arquivo numa transação: se der erro no meio, nada dele fica no banco;</li>
+        <li>nunca adivinha a ordem de dia e mês das datas.</li>
+      </ul>
+    </div>
+    <div>
+      <ol class="rotina" aria-label="A rotina de carga de cada mês">
+        {
+          rotina.map(([passo, texto], i) => (
+            <li>
+              <span class="rotina-numero" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <strong>{passo}.</strong> {texto}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <h4 class="subtitulo-conferencia">A conferência automática com o Ergon</h4>
+  <div class="duas-colunas">
+    <div>
+      <p>
+        A cada carga, o banco compara cada folha consolidada de cada mês com a versão final que o próprio Ergon gravou, em
+        quatro itens: líquido, servidores, valor a empenhar e a igualdade entre o detalhe por rubrica e os subtotais. Cada
+        item recebe uma situação: <strong>OK</strong> (diferença de no máximo um centavo),{" "}
+        <strong>divergente</strong>, <strong>aceita</strong> (divergência analisada e registrada com o motivo) ou{" "}
+        <strong>sem referência</strong>.
+      </p>
+      <p>
+        Das 704 conferências feitas sobre os 33 meses, <strong>672 batem exatamente</strong>, 29 divergem e 3 não têm
+        referência no Ergon. As diferenças são pequenas, cerca de 0,01% do valor dos meses afetados, e o painel mostra esses
+        meses com o aviso “em análise”. Nenhuma divergência é aceita sem análise humana.
+      </p>
+    </div>
+    <GradeConferencia />
+  </div>
+</Secao>
+
+<style>
+  .primeiro {
+    margin-top: 0.5rem;
+  }
+
+  .conceitos {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .conceitos > div {
+    padding: 0.75rem 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+  }
+
+  .conceitos dt {
+    font-weight: 700;
+    color: var(--navy-900);
+  }
+
+  .conceitos dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  .nota-folhas {
+    margin-top: 1rem;
+  }
+
+  .etapas {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .etapas li {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-top: 3px solid var(--navy-800);
+    border-radius: var(--raio-p);
+    font-size: 0.93rem;
+    color: var(--tinta-2);
+    line-height: 1.45;
+  }
+
+  .etapas li:nth-child(5) {
+    border-top-color: var(--dourado);
+    background: var(--dourado-fundo);
+  }
+
+  .etapa-numero {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .etapas strong {
+    color: var(--tinta);
+  }
+
+  .rotina {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .rotina li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+    font-size: 0.94rem;
+    color: var(--tinta-2);
+  }
+
+  .rotina strong {
+    color: var(--tinta);
+  }
+
+  .rotina-numero {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--navy-800);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .subtitulo-conferencia {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.1rem;
+  }
+</style>

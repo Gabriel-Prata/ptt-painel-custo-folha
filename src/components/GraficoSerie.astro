@@ -1,0 +1,310 @@
+---
+import { serie, previsao } from '../data/serie';
+import { brl, milhoes, numero } from '../lib/formato';
+
+const dados = JSON.stringify({
+  real: serie.map((r) => ({ mes: r.mes, valor: r.custoTotal, conferencia: r.conferencia })),
+  previsao: previsao.map((p) => ({ mes: p.mes, valor: p.valor, faixa80: p.faixa80, nota: p.nota })),
+});
+
+const primeiro = serie[0];
+const ultimo = serie[serie.length - 1];
+const resumo =
+  `Gráfico de linha do custo total da folha por mês, de ${primeiro.mes} a ${ultimo.mes}, e a previsão de out/2026 a dez/2026. ` +
+  `O custo sobe de ${milhoes(primeiro.custoTotal)} para ${milhoes(ultimo.custoTotal)}, com picos em dezembro por causa do 13º. ` +
+  `Use as setas para percorrer os meses.`;
+---
+
+<figure class="grafico-serie" data-grafico-serie data-dados={dados}>
+  <figcaption class="gs-titulo">
+    <strong>Custo total da folha por mês e a previsão dos três meses seguintes</strong>
+    <span
+      >Todas as folhas fechadas de cada mês, de {primeiro.mes} a {ultimo.mes}; previsão do modelo campeão (ARIMA) de out a
+      dez/2026. O eixo vertical começa em R$ 400 mi.</span
+    >
+  </figcaption>
+
+  <ul class="gs-legenda" aria-label="Legenda">
+    <li><span class="chave chave-linha" aria-hidden="true"></span>Custo total (valor fechado)</li>
+    <li><span class="chave chave-tracejada" aria-hidden="true"></span>Previsão (estimativa provisória)</li>
+    <li><span class="chave chave-faixa" aria-hidden="true"></span>Faixa de 80% da previsão</li>
+  </ul>
+
+  <div class="gs-plot" data-plot tabindex="0" role="group" aria-label={resumo}>
+    <div class="gs-dica" data-dica hidden>
+      <span class="gs-dica-mes"></span>
+      <strong class="gs-dica-valor"></strong>
+      <span class="gs-dica-detalhe"></span>
+    </div>
+    <noscript><p class="texto-pequeno">O gráfico precisa de JavaScript; os mesmos dados estão na tabela abaixo.</p></noscript>
+  </div>
+  <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
+
+  <details class="mais">
+    <summary>Ver os dados em tabela</summary>
+    <div class="corpo">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Série mensal do custo da folha">
+        <table>
+          <caption class="visualmente-oculto">Custo da folha mês a mês, todas as folhas fechadas, e a previsão</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mês</th>
+              <th scope="col" class="num">Servidores</th>
+              <th scope="col" class="num">Empenhar</th>
+              <th scope="col" class="num">Patronal</th>
+              <th scope="col" class="num">Plansaúde de inativos</th>
+              <th scope="col" class="num">Custo total</th>
+              <th scope="col">Conferência</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              serie.map((r) => (
+                <tr>
+                  <th scope="row">{r.mes}</th>
+                  <td class="num">{numero(r.servidores)}</td>
+                  <td class="num">{brl(r.empenhar)}</td>
+                  <td class="num">{brl(r.patronal)}</td>
+                  <td class="num">{brl(r.plansaude)}</td>
+                  <td class="num">{brl(r.custoTotal)}</td>
+                  <td>{r.conferencia === 'ok' ? 'OK' : 'em análise'}</td>
+                </tr>
+              ))
+            }
+            {
+              previsao.map((p) => (
+                <tr class="linha-prevista">
+                  <th scope="row">{p.mes}</th>
+                  <td class="num">–</td>
+                  <td class="num">–</td>
+                  <td class="num">–</td>
+                  <td class="num">–</td>
+                  <td class="num">{milhoes(p.valor)}</td>
+                  <td>
+                    previsão{p.nota ? `, ${p.nota}` : ''}; faixa de 80%: {milhoes(p.faixa80[0])} a {milhoes(p.faixa80[1])}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="texto-pequeno">
+        Fonte: relatório técnico, Apêndice C (Tabela 18) e Tabela 13. Em todos os meses, empenhar + patronal + Plansaúde de
+        inativos = custo total, ao centavo. Os servidores são contados pela folha principal de cada órgão.
+      </p>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .grafico-serie {
+    margin: 0;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    padding: 1.2rem 1.2rem 1rem;
+    box-shadow: var(--sombra);
+  }
+
+  .gs-titulo {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .gs-titulo strong {
+    color: var(--navy-900);
+    font-size: 1.05rem;
+  }
+
+  .gs-titulo span {
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  .gs-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.6rem;
+    font-size: 0.88rem;
+    color: var(--tinta-2);
+  }
+
+  .gs-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .chave {
+    display: inline-block;
+    width: 22px;
+    flex: none;
+  }
+
+  .chave-linha {
+    height: 0;
+    border-top: 2px solid var(--azul);
+  }
+
+  .chave-tracejada {
+    height: 0;
+    border-top: 2px dashed var(--azul);
+  }
+
+  .chave-faixa {
+    height: 12px;
+    border-radius: 3px;
+    background: rgb(37 99 168 / 16%);
+  }
+
+  .gs-plot {
+    position: relative;
+    min-height: 300px;
+    border-radius: 6px;
+    touch-action: pan-y;
+  }
+
+  .gs-plot:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .gs-plot :global(.gs-grade line) {
+    stroke: var(--grade);
+    stroke-width: 1;
+  }
+
+  .gs-plot :global(.gs-base) {
+    stroke: var(--eixo);
+    stroke-width: 1;
+  }
+
+  .gs-plot :global(.gs-tique) {
+    stroke: var(--eixo);
+  }
+
+  .gs-plot :global(.gs-eixo-texto) {
+    fill: var(--tinta-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gs-plot :global(.gs-faixa) {
+    fill: rgb(37 99 168 / 14%);
+  }
+
+  .gs-plot :global(.gs-linha) {
+    fill: none;
+    stroke: var(--azul);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .gs-plot :global(.gs-linha-prevista) {
+    stroke-dasharray: 6 5;
+  }
+
+  .gs-plot :global(.gs-marca) {
+    fill: var(--azul);
+    stroke: var(--superficie);
+    stroke-width: 2;
+  }
+
+  .gs-plot :global(.gs-marca-prevista) {
+    fill: var(--superficie);
+    stroke: var(--azul);
+  }
+
+  .gs-plot :global(.gs-rotulo) {
+    fill: var(--tinta);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .gs-plot :global(.gs-rotulo-sec) {
+    fill: var(--tinta-3);
+    font-size: 12px;
+  }
+
+  .gs-plot :global(.gs-cursor) {
+    stroke: #8794a3;
+    stroke-width: 1;
+  }
+
+  .gs-plot :global(.gs-marca-ativa) {
+    fill: var(--azul);
+    stroke: var(--superficie);
+    stroke-width: 2.5;
+  }
+
+  .gs-plot :global(.gs-marca-ativa-prevista) {
+    fill: var(--superficie);
+    stroke: var(--azul);
+  }
+
+  .gs-dica {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    gap: 0.1rem;
+    min-width: 190px;
+    max-width: 260px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: var(--superficie);
+    border: 1px solid var(--linha-forte);
+    box-shadow: var(--sombra-forte);
+    pointer-events: none;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .gs-dica[hidden] {
+    display: none;
+  }
+
+  .gs-dica-mes {
+    color: var(--tinta-3);
+  }
+
+  .gs-dica-valor {
+    font-size: 1.05rem;
+    color: var(--tinta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gs-dica-detalhe {
+    color: var(--tinta-2);
+  }
+
+  .gs-dica-detalhe[data-situacao='ok']::before {
+    content: '✓ ';
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  .gs-dica-detalhe[data-situacao='analise']::before {
+    content: '! ';
+    color: var(--alerta);
+    font-weight: 700;
+  }
+
+  .linha-prevista > * {
+    background: #f7f9fb;
+    color: var(--tinta-2);
+  }
+</style>
+
+<script>
+  import { montarGraficoSerie } from '../scripts/grafico-serie';
+
+  document.querySelectorAll<HTMLElement>('[data-grafico-serie]').forEach(montarGraficoSerie);
+</script>

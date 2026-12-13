@@ -1,0 +1,41 @@
+---
+// Cartão de número: valor grande e o que ele significa.
+interface Props {
+  valor: string;
+  rotulo: string;
+}
+
+const { valor, rotulo } = Astro.props;
+---
+
+<div class="numero">
+  <p class="numero-valor">{valor}</p>
+  <p class="numero-rotulo">{rotulo}</p>
+</div>
+
+<style>
+  .numero {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    padding: 1.1rem 1.2rem 1.2rem;
+    box-shadow: var(--sombra);
+    border-top: 4px solid var(--navy-800);
+  }
+
+  .numero-valor {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+
+  .numero-rotulo {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: var(--tinta-2);
+  }
+</style>

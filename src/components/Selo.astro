@@ -1,0 +1,15 @@
+---
+// Situação de um item: sempre ícone + texto, nunca só a cor.
+import Icone from './Icone.astro';
+
+interface Props {
+  tipo: 'ok' | 'parcial' | 'pendente';
+  texto?: string;
+}
+
+const { tipo, texto } = Astro.props;
+const padrao = { ok: 'Feito', parcial: 'Em parte', pendente: 'A fazer' }[tipo];
+const icone = { ok: 'check', parcial: 'alerta', pendente: 'relogio' }[tipo];
+---
+
+<span class:list={['selo', `selo-${tipo}`]}><Icone nome={icone} />{texto ?? padrao}</span>

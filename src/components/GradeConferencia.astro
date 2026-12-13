@@ -1,0 +1,192 @@
+---
+// Situação de cada mês na conferência com o Ergon. Situação = ícone + texto, nunca só a cor.
+import { serie } from '../data/serie';
+import { mesPorExtenso } from '../lib/formato';
+
+const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const iniciais = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const anos = ['2024', '2025', '2026'];
+const porMes = new Map(serie.map((r) => [r.mes, r.conferencia]));
+const ok = serie.filter((r) => r.conferencia === 'ok').length;
+const analise = serie.length - ok;
+---
+
+<figure class="conferencia">
+  <figcaption>
+    <strong>Situação de cada mês na conferência com o Ergon</strong>
+    <span>Cada folha de cada mês é comparada com a versão final que o próprio Ergon gravou.</span>
+  </figcaption>
+  <div class="tabela-conferencia">
+    <table>
+      <caption class="visualmente-oculto">Situação de cada mês carregado, de janeiro de 2024 a setembro de 2026</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visualmente-oculto">Ano</span></th>
+          {
+            meses.map((m, i) => (
+              <th scope="col">
+                <span aria-hidden="true">{iniciais[i]}</span>
+                <span class="visualmente-oculto">{m}</span>
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          anos.map((ano) => (
+            <tr>
+              <th scope="row">{ano}</th>
+              {meses.map((m) => {
+                const situacao = porMes.get(`${m}/${ano}`);
+                const nome = mesPorExtenso(`${m}/${ano}`);
+                if (!situacao)
+                  return (
+                    <td class="celula vazia">
+                      <span class="visualmente-oculto">{nome}: ainda não carregado</span>
+                    </td>
+                  );
+                return (
+                  <td class:list={['celula', situacao]} title={`${nome}: ${situacao === 'ok' ? 'conferido' : 'em análise'}`}>
+                    <span aria-hidden="true">{situacao === 'ok' ? '✓' : '!'}</span>
+                    <span class="visualmente-oculto">{situacao === 'ok' ? 'conferido' : 'em análise'}</span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <ul class="conferencia-legenda">
+    <li><span class="amostra ok" aria-hidden="true">✓</span>Conferido: todos os itens batem com o Ergon ({ok} meses)</li>
+    <li>
+      <span class="amostra analise" aria-hidden="true">!</span>Em análise: há item divergente ou sem referência ({analise} meses)
+    </li>
+  </ul>
+</figure>
+
+<style>
+  .conferencia {
+    margin: 0;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    padding: 1.2rem 1.2rem 1.1rem;
+    box-shadow: var(--sombra);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 0.9rem;
+  }
+
+  figcaption strong {
+    color: var(--navy-900);
+    font-size: 1.05rem;
+  }
+
+  figcaption span {
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  .tabela-conferencia {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 4px;
+    width: auto;
+    font-size: 0.85rem;
+  }
+
+  th,
+  td {
+    border: 0;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: none;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8rem;
+    color: var(--tinta-3);
+    padding-bottom: 2px;
+  }
+
+  tbody th {
+    padding-right: 0.5rem;
+    font-weight: 650;
+    color: var(--tinta-2);
+    text-align: right;
+  }
+
+  .celula {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .celula.ok {
+    background: var(--ok-fundo);
+    color: var(--ok);
+  }
+
+  .celula.analise {
+    background: var(--alerta-fundo);
+    color: var(--alerta);
+    box-shadow: inset 0 0 0 2px var(--alerta-marca);
+  }
+
+  .celula.vazia {
+    background: repeating-linear-gradient(135deg, #f3f5f8 0 4px, #e9edf2 4px 6px);
+  }
+
+  .conferencia-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--tinta-2);
+  }
+
+  .conferencia-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .amostra {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+
+  .amostra.ok {
+    background: var(--ok-fundo);
+    color: var(--ok);
+  }
+
+  .amostra.analise {
+    background: var(--alerta-fundo);
+    color: var(--alerta);
+    box-shadow: inset 0 0 0 2px var(--alerta-marca);
+  }
+</style>

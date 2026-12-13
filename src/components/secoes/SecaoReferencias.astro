@@ -1,0 +1,68 @@
+---
+import Secao from '../Secao.astro';
+import { referencias, fontesInternas } from '../../data/referencias';
+
+// Divide a referência em trechos: texto comum, destaque (entre **) e endereços.
+type Trecho = { tipo: 'texto' | 'destaque' | 'link'; valor: string };
+
+function trechos(ref: string): Trecho[] {
+  const saida: Trecho[] = [];
+  ref.split(/(\*\*[^*]+\*\*)/).forEach((parte) => {
+    if (!parte) return;
+    if (parte.startsWith('**')) {
+      saida.push({ tipo: 'destaque', valor: parte.slice(2, -2) });
+      return;
+    }
+    parte.split(/(https?:\/\/[^\s]+?)(?=\.?(?:\s|$))/).forEach((p) => {
+      if (!p) return;
+      saida.push({ tipo: /^https?:\/\//.test(p) ? 'link' : 'texto', valor: p });
+    });
+  });
+  return saida;
+}
+---
+
+<Secao id="referencias" numero="12" rotulo="Referências" titulo="Referências">
+  <ul class="referencias">
+    {
+      referencias.map((ref) => (
+        <li>
+          {trechos(ref).map((t) =>
+            t.tipo === 'destaque' ? (
+              <strong>{t.valor}</strong>
+            ) : t.tipo === 'link' ? (
+              <a href={t.valor} rel="noopener">
+                {t.valor}
+              </a>
+            ) : (
+              t.valor
+            ),
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="texto-pequeno internas"><strong>Fontes internas.</strong> {fontesInternas}</p>
+</Secao>
+
+<style>
+  .referencias {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 900px;
+  }
+
+  .referencias li {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .internas {
+    max-width: 900px;
+    margin-top: 1.5rem;
+  }
+</style>

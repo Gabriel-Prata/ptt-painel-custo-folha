@@ -1,0 +1,302 @@
+---
+import Secao from '../Secao.astro';
+import Icone from '../Icone.astro';
+
+const testes = [
+  [
+    'API',
+    '674',
+    'Vitest',
+    'Valores de referência ao centavo; nenhum órgão some e as partes somam o todo; permissões do usuário de leitura; contrato das visões; relatórios iguais aos PDFs do Ergon; verificador, calculadora e ferramentas do assistente.',
+  ],
+  [
+    'Telas',
+    '88',
+    'Vitest e Testing Library',
+    'Cada tela montada contra a API real: aceite de set/2026 contra o quadro do secretário, formatação brasileira, filtros, avisos e recortes por órgão.',
+  ],
+  [
+    'Navegador',
+    '72',
+    'Playwright (Chromium e WebKit)',
+    'Cada tela nos dois temas e no celular, sem rolagem lateral e sem erro no console; os mesmos testes rodam contra o painel publicado.',
+  ],
+  [
+    'Modelo e RAG',
+    '32',
+    'pytest',
+    'Backtest sem dado do futuro, métricas e regra do campeão; divisão da documentação e qualidade da busca.',
+  ],
+  [
+    'Gerador do relatório',
+    '31',
+    'pytest',
+    'Conversor do texto, formatos dos números, referências cruzadas e eixos dos gráficos.',
+  ],
+  [
+    'Bateria do assistente',
+    '49 perguntas',
+    'Script próprio',
+    'Valores certos, números com origem, ferramenta certa, recusas e erros de lógica, com os valores esperados lidos das rotas na hora.',
+  ],
+];
+
+const referencia = [
+  ['1', 'Normal', '72.888', 'R$ 330.961.851,05', 'R$ 526.404.348,81', 'R$ 121.028.661,86', 'R$ 647.433.010,67'],
+  ['2', 'Piso da enfermagem', '3.608', 'R$ 4.620.777,65', 'R$ 5.178.243,84', 'R$ 1.140.729,70', 'R$ 6.318.973,54'],
+  ['3', 'Gratificações', '620', 'R$ 849.640,13', 'R$ 849.640,13', 'R$ 0,00', 'R$ 849.640,13'],
+  ['4', 'Redad, Pdaaf e Redaf', '2.129', 'R$ 10.293.120,59', 'R$ 10.293.992,71', 'R$ 0,00', 'R$ 10.293.992,71'],
+  ['5', 'Complementar', '256', 'R$ 819.060,54', 'R$ 1.009.062,25', 'R$ 154.605,84', 'R$ 1.163.668,09'],
+  ['10', 'Estagiários', '545', 'R$ 772.964,98', 'R$ 773.135,95', 'R$ 0,00', 'R$ 773.135,95'],
+];
+
+const defeitos = [
+  [
+    'A soma dos órgãos arredondados dava a folha normal de set/2026 um centavo acima da planilha',
+    'As visões somam a base sem arredondamento e só arredondam o resultado',
+  ],
+  ['Uma data de 1º de setembro lida como 9 de janeiro', 'O carregador nunca mais adivinha a ordem de dia e mês'],
+  [
+    'Em dez/2025, a folha 1 dava 43.809 servidores no mês, e não 67.425',
+    'Servidores pela folha principal de cada órgão, com teste em todos os meses',
+  ],
+  ['Os botões de escolha não marcavam o selecionado no Safari', 'Um componente único para os grupos de escolha'],
+];
+
+const seguranca = [
+  {
+    icone: 'rede',
+    titulo: 'Rede privada',
+    texto:
+      'O painel é publicado só na rede privada da equipe, pelo Tailscale. O Funnel, que o abriria na internet, é proibido pelas regras do projeto, e um script confere isso a cada publicação.',
+  },
+  {
+    icone: 'servidor',
+    titulo: 'Nada escuta na rede da universidade',
+    texto:
+      'O banco, a API, o servidor web e os modelos de IA escutam só no endereço local do servidor (127.0.0.1).',
+  },
+  {
+    icone: 'cadeado',
+    titulo: 'Usuário só de leitura',
+    texto:
+      'A API só conecta como um usuário que lê as visões do painel, em sessão só de leitura e com no máximo 5 segundos por consulta.',
+  },
+  {
+    icone: 'escudo',
+    titulo: 'Contêineres fechados',
+    texto:
+      'Arquivos só de leitura, sem privilégios, com verificação de saúde e reinício automático; as imagens são conferidas para não levar segredos nem dados.',
+  },
+  {
+    icone: 'chave',
+    titulo: 'Segredos fora do Git',
+    texto:
+      'As senhas ficam em arquivos de configuração com permissão restrita. Nenhuma credencial do Ergon fica no servidor do projeto.',
+  },
+  {
+    icone: 'banco',
+    titulo: 'Cópias e reversão',
+    texto:
+      'Cópia completa do banco toda semana, guardada por 12 semanas, e outra antes de cada carga. Voltar a uma versão anterior do painel leva segundos.',
+  },
+];
+---
+
+<Secao id="qualidade" numero="09" rotulo="Qualidade e segurança" titulo="Números confiáveis, sem dado pessoal">
+  <p class="lead" slot="lead">
+    Um painel de custo só tem valor se os números forem confiáveis. Aqui, qualidade quer dizer quatro coisas: os números são
+    iguais aos oficiais, ao centavo; nada some quando o custo é aberto por folha, órgão ou rubrica; a conferência se repete a
+    cada carga, e não só na entrega; e o código continua certo depois de cada mudança.
+  </p>
+
+  <h3 class="primeiro">Os valores de referência</h3>
+  <p class="texto">
+    Para setembro de 2026, a equipe conferiu cada folha contra os PDFs do Ergon e contra a planilha do secretário. Esses
+    valores estão escritos nos testes da API: qualquer mudança que altere um centavo deles faz o teste falhar antes de chegar
+    ao painel.
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Valores de referência de setembro de 2026">
+    <table>
+      <caption class="visualmente-oculto">Valores de referência de setembro de 2026, por folha</caption>
+      <thead>
+        <tr>
+          <th scope="col">Folha</th>
+          <th scope="col" class="num">Servidores</th>
+          <th scope="col" class="num">Líquido</th>
+          <th scope="col" class="num">Empenhar</th>
+          <th scope="col" class="num">Patronal</th>
+          <th scope="col" class="num">Custo da planilha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          referencia.map(([numero, nome, servidores, liquido, empenhar, patronal, custo]) => (
+            <tr>
+              <th scope="row">
+                {numero} · {nome}
+              </th>
+              <td class="num">{servidores}</td>
+              <td class="num">{liquido}</td>
+              <td class="num">{empenhar}</td>
+              <td class="num">{patronal}</td>
+              <td class="num">{custo}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="texto-pequeno fonte">
+    Todos os valores da folha normal são iguais aos do relatório do Ergon e aos da planilha. Nas folhas 5 e 10, a planilha traz
+    outro patronal (R$ 1.305,49 e R$ 6.234,48); o banco reproduz o Ergon, e a diferença está entre as perguntas ao secretário.
+  </p>
+
+  <h3>Os testes automáticos</h3>
+  <p class="texto">
+    Todos rodam contra o banco real, e não contra dados inventados: o que se testa é o produto que está no ar. Os testes que
+    gravam alguma coisa rodam numa transação desfeita no fim. Contagem de 03/12/2026:
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Os conjuntos de testes automáticos">
+    <table>
+      <caption class="visualmente-oculto">Os conjuntos de testes automáticos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Conjunto</th>
+          <th scope="col" class="num">Testes</th>
+          <th scope="col">Ferramenta</th>
+          <th scope="col">O que garante</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          testes.map(([conjunto, quantidade, ferramenta, garante]) => (
+            <tr>
+              <th scope="row">{conjunto}</th>
+              <td class="num">{quantidade}</td>
+              <td>{ferramenta}</td>
+              <td>{garante}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <details class="mais">
+    <summary>Defeitos que as conferências e os testes encontraram</summary>
+    <div class="corpo">
+      <p class="texto">Todos foram achados pela equipe, e cada um virou uma regra ou um teste. Alguns exemplos:</p>
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Defeitos encontrados">
+        <table>
+          <caption class="visualmente-oculto">Defeitos encontrados pelas conferências e pelos testes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Defeito</th>
+              <th scope="col">O que mudou</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              defeitos.map(([defeito, mudou]) => (
+                <tr>
+                  <td>{defeito}</td>
+                  <td>{mudou}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <h3>Dados pessoais: só agregados, desde a origem</h3>
+  <div class="duas-colunas">
+    <div>
+      <p>
+        A proteção começa na extração, e não no painel. Os scripts rodam dentro do ambiente da Secretaria e só gravam totais
+        por mês, folha, órgão, perfil de vínculo e rubrica. Nenhum nome, CPF ou matrícula chega ao servidor do projeto, ao
+        banco ou às telas. O desenho segue os princípios da necessidade e da segurança da LGPD (BRASIL, 2018), e o acesso ao
+        Ergon é somente de leitura.
+      </p>
+      <p>
+        O pré-projeto previa esconder os grupos com menos de dez vínculos. Em 20/11/2026, a equipe reviu a regra: os dados são
+        agregados, a remuneração dos servidores já é divulgada nos portais de transparência com base na Lei de Acesso à
+        Informação, e esconder grupos pequenos faria as partes deixarem de somar o todo.
+      </p>
+    </div>
+    <div>
+      <p>
+        <strong>Inteligência artificial e dados.</strong> No produto, o assistente roda inteiro no servidor: a pergunta, os
+        números e a resposta não saem dele, e a sessão é anônima. No desenvolvimento, o agente de programação usa um modelo que
+        roda nos servidores do fornecedor; por isso as regras do repositório limitam o que ele vê: o banco só tem agregados, as
+        credenciais do Ergon nunca estiveram no servidor e é proibido imprimir os arquivos de segredos.
+      </p>
+      <p>
+        <strong>Decisões registradas.</strong> Pendências da Secretaria não se resolvem no código, divergência só é aceita com
+        análise humana, e o que é estimativa aparece sempre como estimativa.
+      </p>
+    </div>
+  </div>
+
+  <h3>Segurança do servidor e do acesso</h3>
+  <ul class="seguranca">
+    {
+      seguranca.map((s) => (
+        <li class="cartao">
+          <span class="seguranca-icone">
+            <Icone nome={s.icone} />
+          </span>
+          <h4>{s.titulo}</h4>
+          <p>{s.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Secao>
+
+<style>
+  .primeiro {
+    margin-top: 0.5rem;
+  }
+
+  .fonte {
+    margin-top: 0.6rem;
+    max-width: var(--largura-texto);
+  }
+
+  .seguranca {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+
+  .seguranca li {
+    margin: 0;
+  }
+
+  .seguranca p {
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  .seguranca-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--navy-100);
+    color: var(--navy-800);
+    margin-bottom: 0.6rem;
+  }
+
+  .seguranca-icone :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import Secao from '../Secao.astro';
+import Fluxo from '../Fluxo.astro';
+import Icone from '../Icone.astro';
+
+const partes = [
+  {
+    icone: 'banco',
+    titulo: 'Extração dos dados do Ergon',
+    texto:
+      'Consultas agregadas que reproduzem os relatórios oficiais geram, mês a mês, arquivos com totais por folha, órgão, perfil de vínculo e rubrica. Só leem o Ergon, rodam fora do expediente e não trazem dado individual.',
+    secao: '#dados',
+  },
+  {
+    icone: 'conferir',
+    titulo: 'Base de dados com conferência automática',
+    texto:
+      'Um carregador leva os arquivos ao PostgreSQL sem duplicar nada, e cada folha de cada mês é comparada com a versão final que o próprio Ergon gravou. As regras de negócio ficam em visões SQL.',
+    secao: '#dados',
+  },
+  {
+    icone: 'tela',
+    titulo: 'Painel web',
+    texto:
+      '9 abas: Custo do mês, Histórico, Órgãos, Rubricas, Prévias, Previsão, Conferência, Relatórios e Assistente, em React, sobre uma API em Node.js que só lê o banco.',
+    secao: '#painel',
+  },
+  {
+    icone: 'tendencia',
+    titulo: 'Previsão do custo',
+    texto:
+      'Modelos simples e clássicos concorrem num teste em meses passados, e o que erra menos vira o campeão. A previsão cobre de um a três meses, com faixa de incerteza.',
+    secao: '#previsao',
+  },
+  {
+    icone: 'conversa',
+    titulo: 'Assistente com IA local',
+    texto:
+      'O Gemma-4-12B roda na placa de vídeo do servidor, consulta o painel por ferramentas fixas, busca explicações na documentação (RAG) e passa por um verificador de números.',
+    secao: '#assistente',
+  },
+  {
+    icone: 'documento',
+    titulo: 'Relatórios e inflação',
+    texto:
+      'O Resumo geral e os Encargos sociais no formato do Ergon, iguais ao relatório oficial ao centavo, um resumo do mês com análise e o custo comparado com o IPCA.',
+    secao: '#relatorios',
+  },
+];
+
+const pilha = [
+  { camada: 'Origem', tecnologia: 'Ergon (Techne) sobre Oracle 11.2.0.4, em servidor IBM AIX' },
+  { camada: 'Extração', tecnologia: 'Oracle SQL Developer; scripts SQL com SPOOL e GROUPING SETS' },
+  { camada: 'Carga', tecnologia: 'Python, com pandas e psycopg' },
+  { camada: 'Banco', tecnologia: 'PostgreSQL 18, com a extensão pgvector' },
+  { camada: 'API', tecnologia: 'Node.js 26 e TypeScript, Fastify 5, TypeBox, pg e pdfmake' },
+  { camada: 'Telas', tecnologia: 'React 19, Vite 8, React Router, TanStack Query e Recharts' },
+  { camada: 'Previsão', tecnologia: 'Python e statsmodels: ingênuos, ETS, Theta e ARIMA' },
+  {
+    camada: 'IA local',
+    tecnologia: 'llama.cpp com Gemma-4-12B (Q4_0, QAT) e BGE-M3 (Q8_0), numa NVIDIA RTX 3060 de 12 GB',
+  },
+  { camada: 'Publicação', tecnologia: 'Ubuntu 26.04, Docker Compose, Nginx e Tailscale Serve' },
+  { camada: 'Testes', tecnologia: 'Vitest, Testing Library, Playwright (Chromium e WebKit) e pytest' },
+];
+---
+
+<Secao id="fluxo" numero="03" rotulo="Fluxo e arquitetura" titulo="Do Ergon ao painel">
+  <p class="lead" slot="lead">
+    O produto lê o sistema de folha só para consulta, leva apenas totais agregados ao servidor do projeto, confere cada mês
+    contra o próprio Ergon e entrega o resultado num painel web, com previsão e um assistente que rodam no mesmo servidor.
+  </p>
+
+  <Fluxo />
+
+  <h3>As seis partes do produto</h3>
+  <ol class="partes numerado">
+    {
+      partes.map((p) => (
+        <li class="parte cartao">
+          <span class="parte-icone">
+            <Icone nome={p.icone} />
+          </span>
+          <h4>
+            <a href={p.secao}>{p.titulo}</a>
+          </h4>
+          <p>{p.texto}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h3>As tecnologias</h3>
+  <p class="texto">
+    Todo o software do produto é livre ou de código aberto, e os modelos de inteligência artificial têm pesos abertos. A rede
+    privada usa o serviço do Tailscale.
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tecnologias por camada">
+    <table>
+      <caption class="visualmente-oculto">Tecnologias usadas em cada camada do produto</caption>
+      <thead>
+        <tr>
+          <th scope="col">Camada</th>
+          <th scope="col">Tecnologia</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          pilha.map((p) => (
+            <tr>
+              <th scope="row">{p.camada}</th>
+              <td>{p.tecnologia}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</Secao>
+
+<style>
+  .partes {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+
+  .parte {
+    position: relative;
+    transition: border-color 0.15s ease;
+  }
+
+  .parte:hover {
+    border-color: var(--navy-700);
+  }
+
+  .parte h4 a {
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  /* O cartão inteiro leva à seção, mas o nome do link é só o título. */
+  .parte h4 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--raio);
+  }
+
+  .parte h4 a:focus-visible {
+    outline: none;
+  }
+
+  .parte:has(a:focus-visible) {
+    outline: 3px solid var(--dourado);
+    outline-offset: 2px;
+  }
+
+  .parte p {
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  .parte-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--navy-800);
+    color: var(--dourado-claro);
+    margin-bottom: 0.7rem;
+  }
+
+  .parte-icone :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+</style>

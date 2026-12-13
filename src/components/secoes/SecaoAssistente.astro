@@ -1,0 +1,341 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import Icone from '../Icone.astro';
+import abaAssistente from '../../assets/figuras/painel-assistente.png';
+import perguntar from '../../assets/figuras/painel-perguntar.png';
+
+const regras = [
+  {
+    icone: 'banco',
+    titulo: 'Todo número sai de uma ferramenta',
+    texto:
+      'O modelo escolhe entre 19 ferramentas fixas, que consultam as mesmas rotas e visões das telas. Nunca escreve SQL.',
+  },
+  {
+    icone: 'conferir',
+    titulo: 'Um verificador confere cada número',
+    texto:
+      'Antes de a resposta chegar à tela, todo número precisa ter origem numa consulta. O que não tiver é bloqueado.',
+  },
+  {
+    icone: 'livro',
+    titulo: 'Conceitos vêm da documentação',
+    texto:
+      'Perguntas de conceito e de regra são respondidas com trechos da documentação do projeto, buscados por RAG.',
+  },
+  {
+    icone: 'cadeado',
+    titulo: 'Nada pessoal, nada fora do servidor',
+    texto:
+      'A pergunta que parece trazer CPF ou matrícula é recusada antes de chegar ao modelo, e o modelo roda na placa de vídeo do próprio servidor.',
+  },
+];
+
+const ciclo = [
+  ['Pergunta', 'Na aba Assistente, na janela flutuante ou pelo botão “Perguntar” de um quadro.'],
+  ['Filtro', 'Parece CPF ou matrícula? Recusa na hora, sem chamar o modelo e sem gravar o texto.'],
+  ['Modelo local', 'Gemma-4-12B na placa de vídeo, com as regras, o glossário e a conversa.'],
+  ['Ferramentas', 'Consultas às rotas do painel, busca na documentação e calculadora exata; no máximo 8 por pergunta.'],
+  ['Verificador', 'Todo número precisa de origem; se faltar, o modelo reescreve uma vez, e o que insistir sai marcado.'],
+  ['Resposta', 'Texto com o selo da verificação, as fontes, os avisos e as consultas feitas.'],
+  ['Registro', 'Pergunta e resposta guardadas por 12 meses, com a sessão anônima.'],
+];
+
+const bateria = [
+  ['Qwen3.5-9B', 'final', '49 de 49', '48 de 48', '83,3% (35 de 42)', '7 de 7', '5,8 s'],
+  ['Gemma-4-12B', 'final', '49 de 49', '47 de 48', '97,6% (41 de 42)', '7 de 7', '5,1 s'],
+];
+---
+
+<Secao id="assistente" numero="07" rotulo="Assistente com IA" titulo="Um assistente que não sabe os números: ele os consulta">
+  <p class="lead" slot="lead">
+    O assistente responde, em português, a perguntas sobre os números do painel: “quanto custou a folha em setembro?”,
+    “quais órgãos mais pesaram na variação?”, “o que é a folha 13?”. Um modelo de linguagem escreve com fluência, mas pode
+    inventar um valor que parece certo. Por isso, neste assistente, o modelo nunca responde número de memória.
+  </p>
+
+  <ul class="regras">
+    {
+      regras.map((r) => (
+        <li class="cartao">
+          <span class="regra-icone">
+            <Icone nome={r.icone} />
+          </span>
+          <h4>{r.titulo}</h4>
+          <p>{r.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h3>O caminho de uma pergunta</h3>
+  <ol class="ciclo">
+    {
+      ciclo.map(([passo, texto], i) => (
+        <li>
+          <span class="ciclo-numero" aria-hidden="true">
+            {i + 1}
+          </span>
+          <strong>{passo}</strong>
+          <span>{texto}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">Os modelos e o RAG</h3>
+      <p>
+        Os modelos rodam no llama.cpp, na placa de vídeo do servidor (NVIDIA RTX 3060, 12 GB): o Gemma-4-12B, quantizado em 4
+        bits, para a conversa, e o BGE-M3 para a busca na documentação. Juntos, ocupam cerca de 8,4 GB da placa. O texto da
+        pergunta e os números consultados não saem do servidor, não há custo por pergunta e não há chave de API para guardar.
+      </p>
+      <p>
+        O RAG cobre 9 documentos do projeto, divididos em 236 partes. A busca é híbrida: pelo sentido (vetores do BGE-M3, no
+        pgvector) e pelas palavras (busca textual em português, que acha códigos como “rubrica 3010” ou “9996”). As duas
+        listas se juntam pela fusão de postos recíprocos (RRF), e os 5 melhores trechos vão para o modelo. O tamanho das partes
+        foi escolhido por teste: com até 150 palavras, a seção certa ficou entre as 5 primeiras nas 20 perguntas de teste.
+      </p>
+    </div>
+    <div>
+      <h3 class="sem-margem">Um exemplo real</h3>
+      <div class="conversa" role="group" aria-label="Exemplo de pergunta e resposta do assistente">
+        <p class="fala fala-pessoa">
+          <span class="visualmente-oculto">Pergunta: </span>Quanto o custo total mudou, em reais, de agosto para setembro de
+          2026?
+        </p>
+        <div class="fala fala-assistente">
+          <span class="visualmente-oculto">Resposta do assistente: </span>
+          <p>O custo total do Estado apresentou uma redução de R$ 379.329,45 entre agosto e setembro de 2026.</p>
+          <ul>
+            <li>Agosto/2026: R$ 675.260.764,29 (Fonte: painel.custo_mes_painel)</li>
+            <li>Setembro/2026: R$ 674.881.434,84 (Fonte: painel.custo_mes_painel)</li>
+            <li>Cálculo: 674.881.434,84 − 675.260.764,29 = −379.329,45</li>
+          </ul>
+          <p class="fala-meta">
+            <Icone nome="check" /> Números conferidos · ferramentas: custo_mes e calcular · 8,1 s
+          </p>
+        </div>
+      </div>
+      <p class="texto-pequeno">
+        Resposta da rodada final da bateria, sem edição. A conta foi feita pela calculadora exata do assistente, não pelo
+        modelo.
+      </p>
+    </div>
+  </div>
+
+  <h3>A avaliação: 49 perguntas, dois modelos locais</h3>
+  <p class="texto">
+    Antes de abrir o assistente à equipe, uma bateria de 49 perguntas, em seis grupos (valores, documentação, inflação,
+    relatórios, conversa e recusas), comparou os modelos. Os valores esperados são lidos das rotas do painel na hora, então a
+    bateria continua válida depois de cada carga.
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Rodadas finais da bateria de avaliação">
+    <table>
+      <caption class="visualmente-oculto">Rodadas finais da bateria de avaliação do assistente</caption>
+      <thead>
+        <tr>
+          <th scope="col">Modelo</th>
+          <th scope="col">Rodada</th>
+          <th scope="col" class="num">Respostas certas</th>
+          <th scope="col" class="num">Números conferidos</th>
+          <th scope="col" class="num">Ferramenta certa</th>
+          <th scope="col" class="num">Recusas certas</th>
+          <th scope="col" class="num">Tempo mediano</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          bateria.map(([modelo, rodada, certas, conferidos, ferramenta, recusas, tempo]) => (
+            <tr class:list={{ destaque: modelo.startsWith('Gemma') }}>
+              <th scope="row">{modelo}</th>
+              <td>{rodada}</td>
+              <td class="num">{certas}</td>
+              <td class="num">{conferidos}</td>
+              <td class="num">{ferramenta}</td>
+              <td class="num">{recusas}</td>
+              <td class="num">{tempo}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="texto fecho">
+    Os dois modelos acertaram as 49 perguntas, sem erro de lógica. A diferença ficou na disciplina: o Gemma escolheu a
+    ferramenta certa em 41 de 42 casos, e o Qwen, em 35, e o Gemma respondeu com cerca de 30% menos palavras. O verificador
+    bloqueou o único número sem origem da rodada do Gemma, escolhido como modelo padrão em 03/12/2026.
+  </p>
+
+  <div class="nota">
+    <span class="nota-titulo">Limite conhecido: o verificador confere a origem, não o sentido</span>
+    <p>
+      Numa resposta sobre a folha 13, o modelo usou uma faixa de valores que existia na documentação, mas que era o empenhar
+      do mês de dezembro inteiro, e não o custo da folha 13. O verificador aceitou o número, porque ele tinha origem. A linha
+      ambígua da documentação foi reescrita e reindexada. Por isso toda resposta vem identificada como gerada por IA, com a
+      recomendação de conferir nas abas.
+    </p>
+  </div>
+
+  <div class="galeria bloco">
+    <Figura
+      src={abaAssistente}
+      alt="Aba Assistente do painel, sem conversa aberta: botão Nova conversa e histórico à esquerda, aviso de que as respostas são geradas por IA, sugestões de perguntas e a caixa de pergunta."
+      legenda="A aba Assistente, com o histórico, as sugestões e o atalho para gerar o resumo do mês."
+      sizes="(min-width: 1100px) 520px, (min-width: 700px) 45vw, 100vw"
+    />
+    <Figura
+      src={perguntar}
+      alt="Tela Custo do mês com a janela flutuante do assistente aberta pelo botão Perguntar do quadro Custo por folha, com a pergunta já começada e uma sugestão em cinza para completar."
+      legenda="A janela flutuante, aberta pelo botão “Perguntar” de um quadro, com o começo da pergunta já escrito."
+      sizes="(min-width: 1100px) 520px, (min-width: 700px) 45vw, 100vw"
+    />
+  </div>
+</Secao>
+
+<style>
+  .regras {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+
+  .regras li {
+    margin: 0;
+  }
+
+  .regras p {
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  .regra-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--navy-800);
+    color: var(--dourado-claro);
+    margin-bottom: 0.7rem;
+  }
+
+  .regra-icone :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ciclo {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+
+  .ciclo li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.85rem 0.9rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--tinta-2);
+  }
+
+  .ciclo li:nth-child(5) {
+    border-color: var(--dourado);
+    background: var(--dourado-fundo);
+  }
+
+  .ciclo strong {
+    color: var(--tinta);
+  }
+
+  .ciclo-numero {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--navy-800);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .bloco {
+    margin-top: 2.5rem;
+  }
+
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .conversa {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .fala {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+
+  .fala-pessoa {
+    justify-self: end;
+    max-width: 88%;
+    background: var(--navy-800);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .fala-assistente {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--sombra);
+  }
+
+  .fala-assistente ul {
+    margin: 0.5rem 0;
+    font-size: 0.92rem;
+  }
+
+  .fala-assistente p {
+    margin: 0;
+  }
+
+  .fala-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.4rem !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ok);
+  }
+
+  .fala-meta :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+
+  .fecho {
+    margin-top: 1rem;
+  }
+</style>

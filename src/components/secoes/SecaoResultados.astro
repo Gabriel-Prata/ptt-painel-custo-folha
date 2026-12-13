@@ -1,0 +1,338 @@
+---
+import Secao from '../Secao.astro';
+import Selo from '../Selo.astro';
+
+type Situacao = 'ok' | 'parcial' | 'pendente';
+
+const resposta: { atributo: string; texto: string; situacao: Situacao; rotulo?: string }[] = [
+  {
+    atributo: 'Automática',
+    texto:
+      'O custo sai de scripts de extração e de uma carga que se repete sem duplicar nada. A extração ainda é disparada à mão, uma vez por mês, e não a cada versão calculada.',
+    situacao: 'parcial',
+    rotulo: 'Em parte',
+  },
+  {
+    atributo: 'Rastreável',
+    texto:
+      'Cada emissão do resumo gravada pelo Ergon fica guardada, com data e hora, e o painel mostra como a folha caminhou até fechar.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Conferida',
+    texto:
+      'Cada folha de cada mês é comparada com a versão final do Ergon a cada carga: 672 de 704 conferências batem exatamente.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Aberta por órgão',
+    texto: 'Os 44 órgãos, por folha, por rubrica e por tipo de encargo.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Com estimativa do custo',
+    texto: 'Previsão de um a três meses à frente, com faixa de incerteza, sempre como estimativa provisória.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Consultável em linguagem natural',
+    texto: 'Um assistente local, que só usa números de consultas e confere a origem de cada um.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Sem licenças comerciais',
+    texto: 'Todo o software do produto é livre ou de código aberto, e os modelos de IA têm pesos abertos.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+  {
+    atributo: 'Sem gravar no sistema de origem',
+    texto: 'O acesso ao Ergon é só de leitura.',
+    situacao: 'ok',
+    rotulo: 'Sim',
+  },
+];
+
+const criterios: [string, string, Situacao, string][] = [
+  [
+    'Exatidão',
+    'Mês de referência igual aos relatórios e à planilha ao centavo; Resumo geral e Encargos sociais refeitos pelo painel iguais aos do Ergon; 672 de 704 conferências automáticas sem diferença, e as demais (cerca de 0,01% do valor) em análise.',
+    'ok',
+    'Atingido no mês de referência',
+  ],
+  [
+    'Tempo',
+    'Não medido: a extração é mensal, e o painel ainda não recebe cada versão no momento do cálculo.',
+    'pendente',
+    'A fazer',
+  ],
+  [
+    'Acerto do assistente',
+    '49 de 49 perguntas certas na rodada final, com dois modelos locais comparados; o conjunto foi montado pela equipe, ainda sem a Conformidade.',
+    'parcial',
+    'Em parte',
+  ],
+  [
+    'Erro da previsão',
+    'MAPE de 2,4% (R$ 15,6 mi) um mês à frente, contra 7,3% e 12,8% dos ingênuos; 7 de 9 meses dentro da faixa de 80%; sem previsão por órgão.',
+    'parcial',
+    'Em parte',
+  ],
+  [
+    'Conferência por órgão',
+    'Testes de completude em todos os recortes: a soma dos órgãos é igual ao total do Executivo, sobre a base sem arredondamento.',
+    'ok',
+    'Atingido',
+  ],
+  ['Usabilidade e utilidade', 'Escala SUS e entrevistas com a Gerência de Conformidade e a Diretoria: não feitas.', 'pendente', 'A fazer'],
+];
+
+const pendencias = [
+  ['Regra do FUNDEB', 'Confirmação pelo secretário da regra provisória, que dá R$ 60.673.898,24 na folha normal de set/2026.'],
+  ['Patronal das folhas 5 e 10', 'Explicação da Gerência de Conformidade para o valor da planilha, diferente do Ergon.'],
+  ['Divergências em análise', 'Diagnóstico no Ergon, com duas consultas já escritas.'],
+  ['Patronal do RPPS em out/2024', 'Confirmação da data e da alíquota do degrau de cerca de 20% na rubrica 3010.'],
+  ['Folhas 86 e 100 de jan/2025', 'Decidir se essas folhas técnicas, fechadas no Ergon, entram no custo do mês.'],
+  ['Carga histórica', 'Janela de horário ou réplica do banco para extrair 2021 a 2023 sem pesar no Ergon.'],
+  ['Quantidades do Resumo geral', 'Uma consulta nova (B3) e seis perguntas à equipe da folha.'],
+];
+
+const proximos = [
+  [
+    'Manter o mês em dia',
+    'Extrair o mês novo, carregar, conferir, retreinar o modelo, atualizar o IPCA e comparar a previsão com o valor que fechou.',
+  ],
+  [
+    'Carregar o histórico',
+    '2021 a 2023 e, se possível, até 2018, para alongar a série e refazer a avaliação do modelo com mais dezembros.',
+  ],
+  [
+    'Avaliar com os usuários',
+    'Depois de confirmar a questão ética com o programa, aplicar a escala SUS e as entrevistas, e montar com a Conformidade a próxima bateria do assistente.',
+  ],
+  ['Abrir para a Secretaria', 'Infraestrutura e login próprios, com a revisão das regras de acesso e dos limites do assistente.'],
+  ['Resolver as pendências', 'A começar pelo diagnóstico das divergências.'],
+  [
+    'Ampliar o produto',
+    'Extração a cada versão da folha, quantidades exatas no Resumo geral, detalhe dos encargos e, se a disciplina exigir, previsão por órgão.',
+  ],
+  ['Comunicar as mudanças', 'Informar à Secretaria e ao orientador a regra dos grupos pequenos e o assistente local.'],
+];
+---
+
+<Secao id="resultados" numero="10" rotulo="Resultados" titulo="Resultados, limitações e próximos passos">
+  <p class="lead" slot="lead">
+    O projeto começou com uma planilha montada à mão, a partir de dois PDFs, por uma pessoa, a cada versão da folha. Termina
+    com um painel que lê os dados direto do sistema de folha, confere cada mês contra o próprio Ergon, abre o custo por órgão
+    e por rubrica, prevê os próximos meses e responde a perguntas em português, sem que nenhum dado pessoal saia do Ergon.
+  </p>
+
+  <h3 class="primeiro">A resposta à pergunta de pesquisa, parte por parte</h3>
+  <ul class="resposta">
+    {
+      resposta.map((r) => (
+        <li>
+          <div class="resposta-topo">
+            <strong>{r.atributo}</strong>
+            <Selo tipo={r.situacao} texto={r.rotulo} />
+          </div>
+          <p>{r.texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h3>A avaliação pelos critérios do pré-projeto</h3>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Critérios de avaliação do pré-projeto e o resultado">
+    <table>
+      <caption class="visualmente-oculto">Os critérios de avaliação do pré-projeto e o resultado</caption>
+      <thead>
+        <tr>
+          <th scope="col">Critério</th>
+          <th scope="col">Resultado</th>
+          <th scope="col">Situação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          criterios.map(([criterio, resultado, situacao, rotulo]) => (
+            <tr>
+              <th scope="row">{criterio}</th>
+              <td>{resultado}</td>
+              <td>
+                <Selo tipo={situacao} texto={rotulo} />
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">Contribuições</h3>
+      <p>
+        <strong>Para a Secretaria.</strong> O número que subsidia o empenho de mais de meio bilhão de reais por mês deixa de
+        depender de uma cópia manual. Ele sai direto do sistema de folha, conferido contra a versão final que o próprio Ergon
+        grava, e qualquer pessoa da equipe pode ver de onde veio cada valor.
+      </p>
+      <p><strong>Para o conhecimento</strong>, quatro resultados que podem ser reaproveitados:</p>
+      <ul>
+        <li>
+          o caminho para reproduzir os relatórios oficiais do Ergon com consultas agregadas, útil a outros órgãos que usam o
+          mesmo sistema;
+        </li>
+        <li>o padrão de conferência contínua contra a versão final gravada pelo sistema de origem;</li>
+        <li>um assistente com modelo de linguagem local que só usa números de consultas fixas e confere a origem de cada um;</li>
+        <li>
+          uma avaliação de modelos de previsão numa série curta e sazonal, em que um modelo só substitui o ingênuo se ganhar
+          dele com margem.
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="sem-margem">Limitações</h3>
+      <ul class="limitacoes">
+        <li><strong>Histórico curto:</strong> 33 meses, com dois dezembros; a previsão é preliminar.</li>
+        <li>
+          <strong>Extração mensal:</strong> os scripts rodam à mão, e o painel ainda não acompanha cada versão da folha no
+          momento do cálculo.
+        </li>
+        <li><strong>Meses em análise:</strong> 8 meses têm diferenças pequenas com o Ergon, ainda sem diagnóstico.</li>
+        <li><strong>Quantidades aproximadas</strong> em parte do Resumo geral gerado pelo painel, marcadas no PDF.</li>
+        <li><strong>Previsão só do total:</strong> sem previsão por órgão, e o LightGBM do pré-projeto não foi testado.</li>
+        <li>
+          <strong>Assistente:</strong> o verificador confere a origem dos números, não o sentido das frases; a bateria tem 49
+          perguntas.
+        </li>
+        <li><strong>Uso restrito:</strong> o painel está publicado só para a equipe e ainda não foi avaliado pelos usuários.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">Pendências com a Secretaria</h3>
+      <dl class="pendencias">
+        {
+          pendencias.map(([pendencia, falta]) => (
+            <div>
+              <dt>{pendencia}</dt>
+              <dd>{falta}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h3 class="sem-margem">Próximos passos</h3>
+      <ol class="proximos">
+        {
+          proximos.map(([passo, texto]) => (
+            <li>
+              <strong>{passo}.</strong> {texto}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <blockquote class="citacao fecho">
+    <span class="citacao-rotulo">Considerações finais</span>
+    <p>
+      O caminho também deixou um método: estudar o sistema de origem com consultas leves até reproduzir os relatórios
+      oficiais ao centavo, e só então construir em cima; tratar a conferência como parte do produto, e não como uma etapa
+      final; e usar inteligência artificial com regras que a impeçam de inventar números.
+    </p>
+  </blockquote>
+</Secao>
+
+<style>
+  .primeiro {
+    margin-top: 0.5rem;
+  }
+
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .bloco {
+    margin-top: 2.5rem;
+  }
+
+  .resposta {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+
+  .resposta li {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+  }
+
+  .resposta-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .resposta-topo strong {
+    color: var(--navy-900);
+  }
+
+  .resposta p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--tinta-2);
+  }
+
+  .limitacoes li,
+  .proximos li {
+    font-size: 0.97rem;
+  }
+
+  .pendencias {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .pendencias > div {
+    padding: 0.7rem 0.9rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--alerta-marca);
+    border-radius: 0 var(--raio-p) var(--raio-p) 0;
+  }
+
+  .pendencias dt {
+    font-weight: 650;
+    color: var(--tinta);
+  }
+
+  .pendencias dd {
+    margin: 0.1rem 0 0;
+    font-size: 0.94rem;
+    color: var(--tinta-2);
+  }
+
+  .fecho {
+    margin-top: 2.5rem;
+  }
+</style>

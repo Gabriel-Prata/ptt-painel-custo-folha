@@ -1,0 +1,128 @@
+---
+// Visualizador das capturas de tela. Sem JavaScript, o link abre a imagem grande normalmente.
+---
+
+<dialog class="lightbox" aria-labelledby="lightbox-legenda" data-lightbox>
+  <div class="lightbox-barra">
+    <p id="lightbox-legenda" class="lightbox-legenda" data-lightbox-legenda></p>
+    <button type="button" class="lightbox-fechar" data-lightbox-fechar>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+      <span>Fechar</span>
+    </button>
+  </div>
+  <div class="lightbox-imagem">
+    <img alt="" data-lightbox-img decoding="async" />
+  </div>
+</dialog>
+
+<style>
+  .lightbox {
+    width: min(96vw, 1600px);
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #0d1b2a;
+    color: #fff;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 45%);
+    overflow: hidden;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(6 16 28 / 78%);
+  }
+
+  .lightbox-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  .lightbox-legenda {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #dce5ef;
+  }
+
+  .lightbox-fechar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+    min-height: 40px;
+    padding: 0.35rem 0.8rem;
+    border-radius: 8px;
+    border: 1.5px solid rgb(255 255 255 / 45%);
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .lightbox-fechar svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .lightbox-imagem {
+    overflow: auto;
+    background: #fff;
+  }
+
+  .lightbox-imagem img {
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  const dialogo = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const imagem = dialogo?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const legenda = dialogo?.querySelector<HTMLElement>('[data-lightbox-legenda]');
+  const botaoFechar = dialogo?.querySelector<HTMLButtonElement>('[data-lightbox-fechar]');
+  let origem: HTMLElement | null = null;
+
+  if (dialogo && imagem && legenda && typeof dialogo.showModal === 'function') {
+    document.addEventListener('click', (evento) => {
+      const alvo = evento.target as Element | null;
+      const link = alvo?.closest<HTMLAnchorElement>('a[data-ampliar]');
+      if (!link) return;
+      if (evento.defaultPrevented || evento.button !== 0) return;
+      if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      origem = link;
+      imagem.src = link.href;
+      imagem.alt = link.dataset.alt ?? '';
+      if (link.dataset.largura) imagem.width = Number(link.dataset.largura);
+      if (link.dataset.altura) imagem.height = Number(link.dataset.altura);
+      legenda.textContent = link.dataset.legenda || link.dataset.alt || '';
+      dialogo.showModal();
+      botaoFechar?.focus();
+    });
+
+    botaoFechar?.addEventListener('click', () => dialogo.close());
+
+    // Clique fora da imagem (no fundo escuro) fecha.
+    dialogo.addEventListener('click', (evento) => {
+      if (evento.target === dialogo) dialogo.close();
+    });
+
+    dialogo.addEventListener('close', () => {
+      imagem.removeAttribute('src');
+      origem?.focus();
+      origem = null;
+    });
+  }
+</script>

@@ -1,0 +1,190 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import historico from '../../assets/figuras/painel-historico.png';
+import orgaos from '../../assets/figuras/painel-orgaos.png';
+import rubricas from '../../assets/figuras/painel-rubricas.png';
+import patronal from '../../assets/figuras/painel-patronal-encargo.png';
+import previas from '../../assets/figuras/painel-previas.png';
+import conferencia from '../../assets/figuras/painel-conferencia.png';
+import escuro from '../../assets/figuras/painel-tema-escuro.png';
+import celular from '../../assets/figuras/painel-celular.png';
+
+const abas = [
+  ['Custo', 'Custo do mês', 'Quanto custou a folha no mês, por folha, como no quadro do secretário?'],
+  ['Custo', 'Órgãos', 'Quanto custa cada órgão, quanto ele pesa no total e quanto mudou?'],
+  ['Custo', 'Rubricas', 'De que se compõe o custo, que rubrica mudou e quanto custa cada encargo?'],
+  ['Evolução', 'Histórico', 'Como o custo evoluiu mês a mês, no total ou num órgão, e contra a inflação?'],
+  ['Evolução', 'Previsão', 'Quanto o modelo prevê para os próximos meses, e quanto ele erra?'],
+  ['Qualidade', 'Prévias', 'Como a folha do mês caminhou até fechar?'],
+  ['Qualidade', 'Conferência', 'Os números do painel batem com o Ergon, mês a mês?'],
+  ['Relatórios', 'Relatórios', 'Onde baixo o Resumo geral, os Encargos sociais e o resumo do mês em PDF?'],
+  ['Assistente', 'Assistente', 'Uma pergunta em português sobre esses números'],
+];
+
+const principios = [
+  [
+    'A tela só mostra',
+    'Nenhuma conta de negócio acontece no navegador: os números chegam prontos das visões SQL, e a tela só os formata no padrão brasileiro.',
+  ],
+  [
+    'Filtros globais no topo',
+    'A competência e o órgão valem para todas as telas, com a situação do mês na conferência ao lado (“conferido” ou “em análise”).',
+  ],
+  ['Tudo no endereço', 'Competência, órgão, folha e período ficam na URL: um link enviado a um colega abre a tela já filtrada.'],
+  [
+    'Gráficos honestos',
+    'Um eixo só por gráfico, cores validadas nos dois temas e para daltonismo, dezembro marcado com “13º” e uma tabela equivalente para cada gráfico.',
+  ],
+  [
+    'Avisos onde o número exige cautela',
+    '“Estimativa provisória” em toda previsão, “em análise” nos meses com divergência e “regra provisória” no FUNDEB.',
+  ],
+  ['Assistente em toda tela', 'Cada quadro tem um botão “Perguntar”, que abre o assistente já com o assunto do quadro.'],
+];
+
+const telas = [
+  {
+    src: historico,
+    alt: 'Aba Histórico: gráfico de linha do custo total mês a mês, de jan/2024 a set/2026, com os dezembros marcados com 13º e a previsão do próximo mês tracejada, e abaixo o quadro Custo e inflação.',
+    legenda: 'Histórico: custo total mês a mês, com o 13º marcado e a previsão do próximo mês.',
+  },
+  {
+    src: orgaos,
+    alt: 'Aba Órgãos: barras horizontais com o custo total dos 15 maiores órgãos em setembro de 2026, liderados pela SESAU, e a tabela com todos os órgãos, servidores, participação e componentes do custo.',
+    legenda: 'Órgãos: custo total e participação de cada órgão no mês.',
+  },
+  {
+    src: rubricas,
+    alt: 'Aba Rubricas, subaba Por rubrica: tabela de rendimentos da folha normal de setembro de 2026 com normal, diferença, devolução, total, participação e variação de cada rubrica, com filtros por folha e lançamento e busca por código ou nome.',
+    legenda: 'Rubricas: cada rubrica com normal, diferença e devolução, no sinal do relatório do Ergon.',
+  },
+  {
+    src: patronal,
+    alt: 'Subaba Patronal por encargo: barras horizontais do patronal de setembro de 2026 por encargo, com o RPPS bem à frente, seguido do INSS e do Plansaúde, e a tabela de cada encargo com rubrica, valor e participação.',
+    legenda: 'Patronal por encargo: quanto custa cada encargo e quanto ele pesa no patronal.',
+  },
+  {
+    src: previas,
+    alt: 'Aba Prévias: gráfico em degraus do valor a empenhar e do líquido da folha normal de setembro de 2026 em cada emissão do resumo, com a versão final marcada por uma linha dourada, e a tabela das emissões.',
+    legenda: 'Prévias: a trajetória da folha até fechar, emissão por emissão.',
+  },
+  {
+    src: conferencia,
+    alt: 'Aba Conferência: tabela com a situação de cada mês carregado na conferência com o Ergon, com selos Conferido ou Em análise e a contagem de itens que batem, aceitos e em análise; dezembro de 2025 aparece destacado, em análise.',
+    legenda: 'Conferência: a prova, mês a mês, de que os números são os do sistema oficial.',
+  },
+  {
+    src: escuro,
+    alt: 'A tela Custo do mês no tema escuro, com fundo azul-marinho, os mesmos cartões e o quadro de custo por folha.',
+    legenda: 'O painel no tema escuro.',
+  },
+  {
+    src: celular,
+    alt: 'O painel na tela de um celular: menu recolhido no botão Menu, filtros de competência e órgão empilhados e os cartões de custo um embaixo do outro.',
+    legenda: 'O painel no celular: o quadro largo rola dentro de si, e a página nunca rola de lado.',
+    estreita: true,
+  },
+];
+---
+
+<Secao id="painel" numero="05" rotulo="O painel" titulo="Nove abas, uma pergunta por aba">
+  <p class="lead" slot="lead">
+    As telas foram feitas a partir do protótipo apresentado à SECAD em 03/11/2026 e publicadas para a equipe em 20/11/2026.
+    O critério de aceite da tela principal foi bater com o quadro que o secretário recebeu em 22/09/2026, e ela bate em todos
+    os valores, menos em quatro pontos, todos explicados.
+  </p>
+
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="As abas do painel">
+    <table>
+      <caption class="visualmente-oculto">As abas do painel e a pergunta que cada uma responde</caption>
+      <thead>
+        <tr>
+          <th scope="col">Grupo</th>
+          <th scope="col">Aba</th>
+          <th scope="col">Pergunta que responde</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          abas.map(([grupo, aba, pergunta]) => (
+            <tr>
+              <td class="grupo">{grupo}</td>
+              <th scope="row">{aba}</th>
+              <td>{pergunta}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Os princípios de todas as telas</h3>
+  <ul class="principios">
+    {
+      principios.map(([titulo, texto]) => (
+        <li class="cartao">
+          <h4>{titulo}</h4>
+          <p>{texto}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="texto-pequeno pilha-telas">
+    A interface é feita em React 19 com Vite 8, React Router, TanStack Query e Recharts. Cada tela é um pedaço próprio do
+    código, baixado só quando é aberta.
+  </p>
+
+  <h3>As telas</h3>
+  <p class="texto">Clique numa tela para ampliar. As capturas são do painel publicado, geradas junto com o relatório técnico.</p>
+  <div class="galeria">
+    {
+      telas.map((t) => (
+        <Figura
+          src={t.src}
+          alt={t.alt}
+          legenda={t.legenda}
+          sizes="(min-width: 1100px) 520px, (min-width: 700px) 45vw, 100vw"
+          class={t.estreita ? 'figura-estreita' : undefined}
+        />
+      ))
+    }
+  </div>
+</Secao>
+
+<style>
+  td.grupo {
+    color: var(--tinta-3);
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .principios {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+
+  .principios li {
+    margin: 0;
+  }
+
+  .principios p {
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  .pilha-telas {
+    margin-top: 1rem;
+  }
+
+  .galeria :global(.figura-estreita .figura-moldura) {
+    max-width: 260px;
+    margin: 0 auto;
+    background: var(--plano);
+  }
+</style>

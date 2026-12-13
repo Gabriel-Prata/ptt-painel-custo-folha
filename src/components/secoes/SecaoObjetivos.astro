@@ -1,0 +1,458 @@
+---
+import Secao from '../Secao.astro';
+import Selo from '../Selo.astro';
+
+type Situacao = 'ok' | 'parcial' | 'pendente';
+
+const objetivos: { objetivo: string; entregue: string; situacao: Situacao }[] = [
+  {
+    objetivo: 'Mapear, com a Conformidade, o processo atual e as regras do demonstrativo',
+    entregue: 'Regras do valor a empenhar, do patronal, do líquido e do total do mês, validadas contra os relatórios.',
+    situacao: 'ok',
+  },
+  {
+    objetivo: 'Identificar no Ergon as fontes que reproduzem os dois relatórios e as lacunas delas',
+    entregue: 'Mapa dos objetos do Ergon, consultas que reproduzem os relatórios ao centavo e as lacunas documentadas.',
+    situacao: 'ok',
+  },
+  {
+    objetivo: 'Construir uma extração somente de leitura, que detecte versões novas e confira os totais',
+    entregue:
+      'Scripts de extração mensais e conferência automática na carga; a detecção de cada versão no momento do cálculo não foi feita.',
+    situacao: 'parcial',
+  },
+  {
+    objetivo: 'Estruturar uma base histórica em PostgreSQL, com as versões e a série mensal desde 2018, por órgão',
+    entregue:
+      'Base com 33 meses (jan/2024 a set/2026), todas as versões gravadas pelo Ergon e todos os órgãos; 2018 a 2023 a carregar.',
+    situacao: 'parcial',
+  },
+  {
+    objetivo:
+      'Desenvolver o painel web com custo por folha, total do mês, comparação entre versões, patronal e filtro por órgão',
+    entregue: '9 abas, com tudo isso e mais histórico, rubricas, relatórios e comparação com a inflação.',
+    situacao: 'ok',
+  },
+  {
+    objetivo: 'Treinar e validar um modelo que estime o custo do mês corrente ou do seguinte, no total e por órgão',
+    entregue:
+      'Previsão de um a três meses do total do Estado, validada em meses passados; a estimativa do mês corrente foi testada e retirada; a previsão por órgão falta.',
+    situacao: 'parcial',
+  },
+  {
+    objetivo: 'Implantar um assistente com modelo de linguagem no próprio servidor, com RAG, sem enviar dados para fora',
+    entregue: 'Assistente com Gemma-4-12B local, RAG sobre a documentação e verificador de números.',
+    situacao: 'ok',
+  },
+  {
+    objetivo: 'Avaliar o painel, o modelo e o assistente com os usuários',
+    entregue:
+      'Exatidão medida por testes automáticos, erro do modelo medido em meses passados e assistente avaliado por bateria de perguntas; a avaliação de usabilidade com os usuários falta.',
+    situacao: 'parcial',
+  },
+];
+
+const dsr: { atividade: string; feito: string; situacao: Situacao; texto?: string }[] = [
+  {
+    atividade: 'Identificar o problema',
+    feito: 'Levantamento com a Gerência de Conformidade; análise das planilhas e dos relatórios de setembro de 2026.',
+    situacao: 'ok',
+  },
+  {
+    atividade: 'Definir os objetivos da solução',
+    feito:
+      'Bater com os relatórios oficiais, guardar o histórico, abrir por órgão, estimar o custo, usar só software livre, só ler o Ergon e não levar dado individual.',
+    situacao: 'ok',
+  },
+  {
+    atividade: 'Projetar e desenvolver',
+    feito: 'Estudo do Ergon, extração, banco, API, painel, modelo de previsão, assistente e relatórios.',
+    situacao: 'ok',
+  },
+  {
+    atividade: 'Demonstrar',
+    feito: 'Painel publicado para a equipe, com 33 meses reais, e apresentação à SECAD.',
+    situacao: 'ok',
+    texto: 'Feito, para a equipe',
+  },
+  {
+    atividade: 'Avaliar',
+    feito:
+      'Exatidão contra os relatórios oficiais, erro da previsão em meses passados e bateria de perguntas do assistente; usabilidade com os usuários a fazer.',
+    situacao: 'parcial',
+  },
+  {
+    atividade: 'Comunicar',
+    feito: 'O relatório técnico e este site, a apresentação aos professores, o artigo e a dissertação.',
+    situacao: 'parcial',
+    texto: 'Em andamento',
+  },
+];
+
+const referencial = [
+  {
+    campo: 'Governo digital orientado por dados',
+    fontes: 'OECD (2020); Lei nº 14.129/2021',
+    marca: 'O produto troca uma cópia manual por dados lidos direto da fonte.',
+  },
+  {
+    campo: 'Inteligência de negócios e painéis',
+    fontes: 'Few (2006); Kimball e Ross (2013)',
+    marca: 'A regra do grão separa as tabelas do banco por nível de detalhe.',
+  },
+  {
+    campo: 'Qualidade de dados e risco das planilhas',
+    fontes: 'Wang e Strong (1996); Panko (2000)',
+    marca: 'Erros em pelo menos 86% das planilhas auditadas: por isso o produto confere seus totais a cada carga.',
+  },
+  {
+    campo: 'Design Science Research',
+    fontes: 'Hevner et al. (2004); Peffers et al. (2007); Dresch, Lacerda e Antunes Júnior (2015)',
+    marca: 'A pesquisa constrói e avalia um artefato que resolve um problema real.',
+  },
+  {
+    campo: 'Modelos de linguagem para consulta a dados',
+    fontes: 'Lewis et al. (2020); Gao et al. (2023); Ji et al. (2023)',
+    marca: 'O assistente só usa números vindos de consultas, e um verificador confere cada um.',
+  },
+  {
+    campo: 'Previsão de séries temporais',
+    fontes: 'Hyndman e Athanasopoulos (2021)',
+    marca: 'Comparar sempre com métodos ingênuos e avaliar com origem móvel.',
+  },
+];
+
+const mudancas = [
+  {
+    tema: 'Extração',
+    antes: 'Python, com o driver do Oracle, a cada 15 minutos, detectando versões novas',
+    depois: 'Scripts SQL rodados no SQL Developer, mês a mês, fora do expediente',
+    motivo:
+      'O Oracle 11g em AIX exige o cliente Oracle completo; o sistema é lento; nenhuma credencial do Ergon fica no servidor do projeto',
+  },
+  {
+    tema: 'Transporte',
+    antes: 'Pacote compactado com manifesto',
+    depois: 'Arquivos CSV numa pasta compartilhada, conferidos pela impressão digital SHA-256',
+    motivo: 'Mais simples, com a mesma garantia de integridade',
+  },
+  {
+    tema: 'Série histórica',
+    antes: 'Desde 2018',
+    depois: 'Janeiro de 2024 a setembro de 2026; 2021 a 2023 na etapa seguinte',
+    motivo: 'Cerca de 16 minutos de consulta por mês, em janelas noturnas',
+  },
+  {
+    tema: 'Servidor',
+    antes: 'Servidor da SECAD com GPU de 24 GB',
+    depois: 'Servidor do laboratório da UFT, com GPU de 12 GB, publicado só para a equipe',
+    motivo: 'A infraestrutura da Secretaria ainda não foi disponibilizada',
+  },
+  {
+    tema: 'Modelo de linguagem',
+    antes: 'Qwen3.8-27B, com Ollama',
+    depois: 'Gemma-4-12B, com llama.cpp',
+    motivo: 'Cabe na GPU de 12 GB; venceu a bateria de avaliação',
+  },
+  {
+    tema: 'Forma do assistente',
+    antes: 'O modelo escreve SQL (text-to-SQL)',
+    depois: 'O modelo escolhe entre 19 ferramentas fixas sobre o painel, e um verificador confere cada número',
+    motivo: 'Mais seguro e mais exato: o modelo nunca escreve SQL',
+  },
+  {
+    tema: 'Serviço do assistente',
+    antes: 'Python com FastAPI',
+    depois: 'Dentro da API em Node.js',
+    motivo: 'Um serviço a menos, com as mesmas rotas e testes do painel',
+  },
+  {
+    tema: 'Previsão',
+    antes: 'ETS, SARIMAX e LightGBM; total e por órgão; mês corrente e seguinte',
+    depois: 'Ingênuos, ETS, Theta e ARIMA; total do Estado; um a três meses',
+    motivo:
+      'Série de 33 meses; a estimativa do mês corrente foi testada e retirada; LightGBM e órgãos ficaram para depois',
+  },
+  {
+    tema: 'Órgãos pequenos',
+    antes: 'Órgão com menos de 10 vínculos mostra só o total',
+    depois: 'Todos os órgãos com os valores reais; nenhum dado individual',
+    motivo: 'Agregados sem nome; a remuneração já é pública pela Lei de Acesso à Informação',
+  },
+  {
+    tema: 'Acesso',
+    antes: 'Login e perfis',
+    depois: 'Sem login, só para a equipe numa rede privada',
+    motivo: 'A Secretaria ainda não usa o painel; rever quando entrar',
+  },
+  {
+    tema: 'Versão divergente',
+    antes: 'Fica fora do painel',
+    depois: 'Aparece, com o aviso “em análise”',
+    motivo: 'O gestor vê o número e o alerta, em vez de um buraco',
+  },
+  {
+    tema: 'Exportação',
+    antes: 'Demonstrativo em PDF e Excel',
+    depois: 'Relatórios no formato do Ergon e resumo do mês, em PDF',
+    motivo: 'O formato que a Conformidade já usa',
+  },
+  {
+    tema: 'Cópia de segurança',
+    antes: 'Diária',
+    depois: 'Semanal, e antes de cada carga ou mudança no banco',
+    motivo: 'O banco só muda nas cargas',
+  },
+];
+---
+
+<Secao id="objetivos" numero="02" rotulo="Objetivos e método" titulo="O que o projeto se propôs a fazer, e como">
+  <p class="lead" slot="lead">
+    Desenvolver e validar um painel de dados em software livre que disponibilize o custo da folha do Executivo, no total e
+    por órgão, conferido contra os relatórios oficiais do Ergon; um modelo que estime o custo; e um assistente com modelo
+    de linguagem executado localmente, apoiado em RAG, para explicar esses dados em linguagem natural.
+  </p>
+
+  <h3 class="primeiro">Os objetivos específicos, um a um</h3>
+  <p class="texto">
+    Dos oito objetivos específicos do pré-projeto, quatro foram atingidos por completo e quatro, em parte (situação em
+    04/12/2026).
+  </p>
+  <ol class="objetivos">
+    {
+      objetivos.map((o, i) => (
+        <li class="objetivo">
+          <span class="objetivo-numero" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <p class="objetivo-titulo">{o.objetivo}</p>
+            <p class="objetivo-entregue">{o.entregue}</p>
+          </div>
+          <Selo tipo={o.situacao} />
+        </li>
+      ))
+    }
+  </ol>
+
+  <h3>O método: Design Science Research</h3>
+  <p class="texto">
+    A pesquisa é aplicada, de abordagem quali-quantitativa, e segue as seis atividades da Design Science Research na forma
+    de Peffers et al. (2007). O artefato é o painel, construído e avaliado com dados reais da SECAD/TO, com setembro de 2026
+    como mês de referência.
+  </p>
+  <ol class="dsr">
+    {
+      dsr.map((a, i) => (
+        <li class="cartao">
+          <span class="indice" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h4>{a.atividade}</h4>
+          <p>{a.feito}</p>
+          <Selo tipo={a.situacao} texto={a.texto} />
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="duas-colunas desenvolvimento">
+    <div>
+      <h3>Como o software foi desenvolvido</h3>
+      <p>
+        O código foi escrito com o Claude Code, um agente de programação com inteligência artificial (Anthropic), que rodou
+        no servidor do projeto sob a condução da equipe. O agente seguiu regras escritas num arquivo de instruções do
+        repositório (<code>CLAUDE.md</code>): o glossário da folha, as armadilhas conhecidas, os valores de referência de
+        setembro de 2026 e as regras de segurança.
+      </p>
+      <ul class="praticas">
+        <li><strong>Plano antes do código.</strong> Cada fase começou por um plano escrito, discutido e aprovado pela equipe.</li>
+        <li>
+          <strong>Entregas pequenas.</strong> Cada entrega virou um commit num ramo próprio, aceito só com os testes passando.
+        </li>
+        <li>
+          <strong>Testes contra o banco real.</strong> Valores de referência ao centavo, completude dos recortes e permissões
+          do usuário de leitura.
+        </li>
+        <li>
+          <strong>Decisões humanas.</strong> Regras de negócio, visual, escolha do modelo do assistente e tudo o que envolve a
+          Secretaria foram decididos pela equipe.
+        </li>
+      </ul>
+      <p class="texto-pequeno">
+        Até a edição do relatório, 87 commits desde 19/11/2026. Em 03/12/2026: 674 testes da API, 88 testes das telas, 32
+        testes em Python e 72 testes no navegador.
+      </p>
+    </div>
+    <div>
+      <h3>O referencial teórico, em resumo</h3>
+      <ul class="referencial">
+        {
+          referencial.map((r) => (
+            <li>
+              <strong>{r.campo}</strong>
+              <span class="referencial-fontes">{r.fontes}</span>
+              <span>{r.marca}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <details class="mais">
+    <summary>O que mudou entre o pré-projeto e o produto, e por quê</summary>
+    <div class="corpo">
+      <p class="texto">
+        O pré-projeto foi enviado à SECAD no início de novembro de 2026. Desde então, várias escolhas mudaram, algumas por
+        limite de infraestrutura, outras por decisões da equipe ao longo do desenvolvimento.
+      </p>
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Mudanças entre o pré-projeto e o produto">
+        <table>
+          <caption class="visualmente-oculto">O que mudou entre o pré-projeto e o produto</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tema</th>
+              <th scope="col">Pré-projeto</th>
+              <th scope="col">Produto</th>
+              <th scope="col">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              mudancas.map((m) => (
+                <tr>
+                  <th scope="row">{m.tema}</th>
+                  <td>{m.antes}</td>
+                  <td>{m.depois}</td>
+                  <td>{m.motivo}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</Secao>
+
+<style>
+  .primeiro {
+    margin-top: 0.5rem;
+  }
+
+  .objetivos {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .objetivo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0.9rem 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  .objetivo-numero {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--navy-100);
+    color: var(--navy-800);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .objetivo-titulo {
+    margin: 0 0 0.2rem;
+    font-weight: 650;
+    color: var(--tinta);
+    line-height: 1.35;
+  }
+
+  .objetivo-entregue {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--tinta-2);
+  }
+
+  @media (max-width: 640px) {
+    .objetivo {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .objetivo > :global(.selo) {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+
+  .dsr {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+
+  .dsr li {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dsr p {
+    font-size: 0.94rem;
+    color: var(--tinta-2);
+    flex: 1;
+  }
+
+  .desenvolvimento {
+    margin-top: 1rem;
+  }
+
+  .praticas li {
+    font-size: 0.98rem;
+  }
+
+  .referencial {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .referencial li {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid var(--dourado);
+    background: var(--superficie);
+    border-radius: 0 var(--raio-p) var(--raio-p) 0;
+    font-size: 0.94rem;
+    color: var(--tinta-2);
+  }
+
+  .referencial strong {
+    color: var(--tinta);
+  }
+
+  .referencial-fontes {
+    font-size: 0.85rem;
+    color: var(--tinta-3);
+  }
+</style>

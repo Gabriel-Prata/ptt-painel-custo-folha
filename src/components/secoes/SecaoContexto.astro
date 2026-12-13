@@ -1,0 +1,171 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import fluxoAntesDepois from '../../assets/figuras/fluxo-antes-e-depois.png';
+
+const passos = [
+  'O secretário pede o custo da folha à Diretoria de Gestão da Folha, que repassa o pedido à Gerência de Conformidade.',
+  'Um servidor da Conformidade emite no Ergon dois relatórios em PDF: o GTO0001R (Resumo geral de rendimentos e descontos) e o GTO0002R (Encargos sociais).',
+  'Ele transcreve os valores para duas planilhas: cerca de 184 rubricas por versão da folha, em torno de 30 minutos por demonstrativo.',
+  'A planilha volta pela mesma cadeia até o secretário.',
+];
+
+const fragilidades = [
+  'uma única pessoa executava a tarefa, sem substituto definido;',
+  'não havia registro de qual versão do relatório gerou cada número da planilha;',
+  'o demonstrativo só trazia o total do Executivo e a Secretaria da Educação, e a Diretoria queria o custo de cada órgão;',
+  'não havia estimativa: o gestor só conhecia o custo do mês depois que todas as folhas fechavam;',
+  'o Estado não tem licença de plataforma de inteligência de negócios, o que exclui as soluções comerciais mais comuns.',
+];
+
+const erros = [
+  {
+    onde: 'Aba CUSTO SIMPLIFICADO, célula C16',
+    erro: 'Aponta para a prévia de 17/09, e não para a mais recente',
+    efeito: 'Diferença de cerca de R$ 194 mil no valor exibido',
+  },
+  {
+    onde: 'Linha SEDUC FUNDEB',
+    erro: 'Calculada sobre uma prévia anterior',
+    efeito: 'R$ 60.673.898,24 no fechamento, contra R$ 50.255.517,67 na versão de 18/09',
+  },
+  {
+    onde: 'Patronal das folhas 5 e 10',
+    erro: 'Diferente do valor do Ergon',
+    efeito: 'R$ 1.305,49 e R$ 6.234,48 na planilha, contra R$ 154.605,84 e R$ 0,00 no banco',
+  },
+  {
+    onde: 'TOTAL BRUTO e TOTAL LÍQUIDO',
+    erro: 'Deixam a folha 4 (Redad, Pdaaf e Redaf) de fora',
+    efeito: 'O total não soma todas as folhas do mês',
+  },
+  {
+    onde: 'Aba IMPACTO POR RUBRICAS',
+    erro: 'Referências quebradas (#REF!)',
+    efeito: 'A comparação entre versões não funciona',
+  },
+];
+---
+
+<Secao id="contexto" numero="01" rotulo="Contexto e problema" titulo="Um número de meio bilhão de reais, copiado à mão">
+  <p class="lead" slot="lead">
+    A folha de pagamento é a maior despesa do Poder Executivo do Tocantins: em setembro de 2026, custou R$ 674,9 mi. O
+    valor já estava calculado no Ergon, o sistema de folha que o Estado usa desde 2013, mas só chegava ao secretário da
+    Administração depois de copiado à mão para uma planilha.
+  </p>
+
+  <div class="duas-colunas">
+    <div>
+      <h3 class="sem-margem">Como o custo chegava ao secretário</h3>
+      <ol class="passos">
+        {passos.map((p) => <li>{p}</li>)}
+      </ol>
+      <p>
+        O pedido se repetia quase toda semana, porque a folha é recalculada muitas vezes antes de fechar e cada cálculo
+        muda o custo. O levantamento feito com a Gerência de Conformidade apontou as fragilidades do processo:
+      </p>
+      <ul>
+        {fragilidades.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+    <Figura
+      src={fluxoAntesDepois}
+      alt="Diagrama “Do pedido em cadeia à consulta direta”, em duas colunas. Hoje: o secretário pede o custo à Diretoria, que repassa à Conformidade; a Conformidade aciona o servidor, que emite o GTO0001R e o GTO0002R no Ergon e transcreve à mão cerca de 184 valores em duas planilhas; a planilha volta pela cadeia até o secretário, quase toda semana, sem registro de qual versão gerou o número. Com o projeto: o Ergon calcula a folha e grava o resumo da versão; uma extração só de leitura e uma conferência automática com o relatório oficial alimentam uma base histórica sem dado individual; o painel e o assistente com modelo de linguagem local atendem os gestores, que consultam direto, a qualquer hora."
+      legenda="O fluxo de antes e o fluxo proposto, como apresentados no pré-projeto. A extração a cada 15 minutos virou, no produto, uma extração mensal rodada fora do expediente."
+      sizes="(min-width: 1100px) 520px, (min-width: 900px) 45vw, 100vw"
+    />
+  </div>
+
+  <h3>Os erros da planilha de setembro de 2026</h3>
+  <p class="texto">
+    Na primeira análise da planilha, antes de qualquer consulta ao banco, a equipe encontrou os erros abaixo. Nenhum é grave
+    isoladamente, mas todos vêm da cópia manual, e um processo automatizado e conferido os evita.
+  </p>
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Erros encontrados na planilha do secretário">
+    <table>
+      <caption class="visualmente-oculto">Erros encontrados na planilha do secretário de setembro de 2026</caption>
+      <thead>
+        <tr>
+          <th scope="col">Onde</th>
+          <th scope="col">O erro</th>
+          <th scope="col">Efeito</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          erros.map((e) => (
+            <tr>
+              <th scope="row">{e.onde}</th>
+              <td>{e.erro}</td>
+              <td>{e.efeito}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="texto-pequeno fonte">Fonte: análise da equipe sobre a planilha CUSTO TOTAL E SIMP de 18/09 e 22/09/2026.</p>
+
+  <h3>A pergunta de pesquisa</h3>
+  <blockquote class="citacao">
+    <span class="citacao-rotulo">Pergunta de pesquisa</span>
+    <p>
+      Como disponibilizar o custo da folha do Executivo, a cada versão calculada no Ergon, de forma automática, rastreável
+      e conferida contra os relatórios oficiais, aberta por órgão, com estimativa do custo do mês e consultável em
+      linguagem natural, sem licenças comerciais e sem gravar dados no sistema de origem?
+    </p>
+  </blockquote>
+  <p class="texto fecho">
+    O ganho principal não é poupar meia hora de digitação. É tirar a transcrição manual de um número que subsidia o empenho
+    de mais de meio bilhão de reais por mês: um erro de cópia nessa planilha é um problema de confiabilidade da informação
+    usada na decisão orçamentária.
+  </p>
+</Secao>
+
+<style>
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .passos {
+    counter-reset: passo;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+  }
+
+  .passos li {
+    counter-increment: passo;
+    position: relative;
+    padding: 0.1rem 0 0 2.6rem;
+    min-height: 2rem;
+  }
+
+  .passos li + li {
+    margin-top: 0.8rem;
+  }
+
+  .passos li::before {
+    content: counter(passo);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--navy-800);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .fonte {
+    margin-top: 0.6rem;
+  }
+
+  .fecho {
+    margin-top: 1.25rem;
+  }
+</style>

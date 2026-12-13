@@ -1,0 +1,420 @@
+---
+import Icone from './Icone.astro';
+import { menu, linkPainel, pdf } from '../data/site';
+---
+
+<header class="barra-movel">
+  <a class="marca-movel" href="#inicio">
+    <span class="selo-marca">PTT</span>
+    <span class="marca-movel-texto">Painel do Custo da Folha</span>
+  </a>
+  <button class="abrir-menu" type="button" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
+    <Icone nome="menu" />
+    <span>Menu</span>
+  </button>
+</header>
+
+<aside class="menu-lateral" id="menu-lateral" aria-label="Menu do site" data-menu>
+  <div class="menu-topo">
+    <span class="selo-marca">PPGGTD · UFT</span>
+    <p class="menu-subtitulo">Produto técnico-tecnológico</p>
+    <p class="menu-titulo">Painel do Custo da Folha</p>
+    <button class="fechar-menu" type="button" data-fechar-menu>
+      <Icone nome="fechar" />
+      <span class="visualmente-oculto">Fechar o menu</span>
+    </button>
+  </div>
+
+  <nav class="menu-nav" aria-label="Seções">
+    {
+      menu.map((grupo) => (
+        <div class="menu-grupo">
+          <p class="menu-grupo-titulo" id={`grupo-${grupo.grupo.toLowerCase()}`}>
+            {grupo.grupo}
+          </p>
+          <ul aria-labelledby={`grupo-${grupo.grupo.toLowerCase()}`}>
+            {grupo.itens.map((item) => (
+              <li>
+                <a href={`#${item.id}`} data-link-secao={item.id}>
+                  <Icone nome={item.icone} />
+                  <span>{item.rotulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </nav>
+
+  <div class="menu-acoes">
+    <a class="botao botao-dourado" href={linkPainel} target="_blank" rel="noopener noreferrer">
+      <Icone nome="externo" />
+      Acessar o painel<span class="visualmente-oculto"> (abre em nova aba)</span>
+    </a>
+    <a class="botao botao-contorno" href={pdf.href} download={pdf.arquivo}>
+      <Icone nome="baixar" />
+      Baixar o relatório (PDF)
+    </a>
+  </div>
+</aside>
+
+<div class="menu-fundo" data-menu-fundo hidden></div>
+
+<style>
+  .selo-marca {
+    display: inline-block;
+    align-self: flex-start;
+    border: 1.5px solid rgb(255 255 255 / 85%);
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  /* Barra do celular */
+  .barra-movel {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem clamp(1rem, 0.5rem + 2vw, 2rem);
+    background: var(--navy-800);
+    border-bottom: 3px solid var(--dourado);
+    color: #fff;
+  }
+
+  .marca-movel {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 650;
+    min-width: 0;
+  }
+
+  .marca-movel-texto {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .marca-movel:hover {
+    color: #fff;
+  }
+
+  .abrir-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 42px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    border: 1.5px solid rgb(255 255 255 / 55%);
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .abrir-menu :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Menu lateral */
+  .menu-lateral {
+    background: var(--navy-800);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    border-right: 3px solid var(--dourado);
+  }
+
+  .menu-topo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.3rem 1.3rem 0.9rem;
+  }
+
+  .menu-subtitulo {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    color: #c9d6e4;
+    line-height: 1.35;
+  }
+
+  .menu-titulo {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .fechar-menu {
+    display: none;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1.5px solid rgb(255 255 255 / 45%);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .fechar-menu :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .menu-nav {
+    padding: 0.2rem 0.85rem 1rem;
+    flex: 1;
+  }
+
+  .menu-grupo + .menu-grupo {
+    margin-top: 0.65rem;
+  }
+
+  .menu-grupo-titulo {
+    margin: 0 0 0.3rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #b8c7d8;
+  }
+
+  .menu-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-nav li + li {
+    margin-top: 2px;
+  }
+
+  .menu-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 550;
+    line-height: 1.25;
+  }
+
+  .menu-nav a :global(svg) {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    opacity: 0.92;
+  }
+
+  .menu-nav a:hover {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  .menu-nav a[aria-current='location'] {
+    background: var(--navy-700);
+    border-color: var(--dourado);
+  }
+
+  .menu-acoes {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.85rem 1.2rem 1.1rem;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+  }
+
+  .menu-acoes .botao {
+    width: 100%;
+    min-height: 42px;
+    font-size: 0.93rem;
+  }
+
+  .botao-contorno {
+    color: #fff;
+    border-color: rgb(255 255 255 / 55%);
+    background: transparent;
+  }
+
+  .botao-contorno:hover {
+    color: #fff;
+    border-color: #fff;
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .menu-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(7 20 34 / 55%);
+  }
+
+  /* Telas largas: menu fixo ao lado, como no painel */
+  @media (min-width: 1100px) {
+    .barra-movel {
+      display: none;
+    }
+
+    .menu-lateral {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 25%) transparent;
+    }
+
+    .menu-fundo {
+      display: none;
+    }
+  }
+
+  /* Telas estreitas: menu em gaveta, só com JavaScript */
+  @media (max-width: 1099.98px) {
+    :global(html.js) .menu-lateral {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 50;
+      width: min(88vw, 340px);
+      overflow-y: auto;
+      transform: translateX(-105%);
+      visibility: hidden;
+      transition:
+        transform 0.22s ease,
+        visibility 0s linear 0.22s;
+      box-shadow: var(--sombra-forte);
+    }
+
+    :global(html.js) .menu-lateral[data-aberto] {
+      transform: none;
+      visibility: visible;
+      transition:
+        transform 0.22s ease,
+        visibility 0s;
+    }
+
+    :global(html.js) .fechar-menu {
+      display: grid;
+    }
+
+    :global(html:not(.js)) .abrir-menu {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-lateral,
+    .menu-lateral[data-aberto] {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const abrir = document.querySelector<HTMLButtonElement>('[data-abrir-menu]');
+  const fechar = document.querySelector<HTMLButtonElement>('[data-fechar-menu]');
+  const fundo = document.querySelector<HTMLElement>('[data-menu-fundo]');
+  const conteudo = document.querySelector<HTMLElement>('[data-conteudo]');
+  const estreita = window.matchMedia('(max-width: 1099.98px)');
+
+  function abrirMenu() {
+    if (!menu || !abrir || !conteudo || !fundo) return;
+    menu.removeAttribute('inert');
+    menu.setAttribute('data-aberto', '');
+    abrir.setAttribute('aria-expanded', 'true');
+    fundo.hidden = false;
+    // Primeiro o foco entra no menu; só depois o resto da página fica inerte.
+    menu.querySelector<HTMLElement>('[data-fechar-menu]')?.focus();
+    conteudo.setAttribute('inert', '');
+  }
+
+  function fecharMenu(devolverFoco = true) {
+    if (!menu || !abrir || !conteudo || !fundo) return;
+    conteudo.removeAttribute('inert');
+    if (devolverFoco) abrir.focus();
+    menu.removeAttribute('data-aberto');
+    abrir.setAttribute('aria-expanded', 'false');
+    fundo.hidden = true;
+    if (estreita.matches) menu.setAttribute('inert', '');
+  }
+
+  function ajustarAoTamanho() {
+    if (!menu) return;
+    if (estreita.matches) {
+      if (!menu.hasAttribute('data-aberto')) menu.setAttribute('inert', '');
+    } else {
+      fecharMenu(false);
+      menu.removeAttribute('inert');
+    }
+  }
+
+  abrir?.addEventListener('click', abrirMenu);
+  fechar?.addEventListener('click', () => fecharMenu());
+  fundo?.addEventListener('click', () => fecharMenu());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.hasAttribute('data-aberto')) fecharMenu();
+  });
+  menu?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (estreita.matches && menu.hasAttribute('data-aberto')) fecharMenu(false);
+    });
+  });
+  estreita.addEventListener('change', ajustarAoTamanho);
+  ajustarAoTamanho();
+
+  // Marca no menu a seção que está na tela.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-link-secao]').forEach((a) => {
+    links.set(a.dataset.linkSecao!, a);
+  });
+  const secoes = [...links.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  function marcar(id: string) {
+    links.forEach((a, chave) => {
+      if (chave === id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  if ('IntersectionObserver' in window && secoes.length) {
+    const visiveis = new Set<string>();
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) visiveis.add(e.target.id);
+          else visiveis.delete(e.target.id);
+        }
+        const atual = secoes.find((s) => visiveis.has(s.id));
+        if (atual) marcar(atual.id);
+      },
+      { rootMargin: '-35% 0px -60% 0px' },
+    );
+    secoes.forEach((s) => observador.observe(s));
+  }
+</script>

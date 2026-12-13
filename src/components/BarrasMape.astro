@@ -1,0 +1,141 @@
+---
+// Erro médio percentual (MAPE) de cada modelo, um mês à frente. Forma: barras ordenadas,
+// uma cor só, com o campeão em destaque e os demais em cinza (ênfase).
+import { pct } from '../lib/formato';
+
+const modelos = [
+  { nome: 'ARIMA', mape: 2.4, campeao: true },
+  { nome: 'Theta', mape: 3.2 },
+  { nome: 'Ingênuo + 13º', mape: 3.2 },
+  { nome: 'ETS', mape: 3.4 },
+  { nome: 'Ingênuo (m−1)', mape: 7.3 },
+  { nome: 'Ingênuo sazonal (m−12)', mape: 12.8 },
+];
+const maximo = 14;
+---
+
+<figure class="barras">
+  <figcaption>
+    <strong>Erro médio percentual (MAPE) de cada modelo, um mês à frente</strong>
+    <span>Backtest com origem móvel: 9 previsões, de jan a set/2026. Menor é melhor.</span>
+  </figcaption>
+  <ul class="barras-lista">
+    {
+      modelos.map((m) => (
+        <li class:list={['barra-linha', { campeao: m.campeao }]}>
+          <span class="barra-nome">
+            {m.nome}
+            {m.campeao && <span class="barra-campeao">campeão</span>}
+          </span>
+          <span class="barra-trilho">
+            <span class="barra" style={`width: ${(m.mape / maximo) * 100}%`} />
+            <span class="barra-valor">{pct(m.mape)}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</figure>
+
+<style>
+  .barras {
+    margin: 0;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    padding: 1.2rem 1.2rem 1.1rem;
+    box-shadow: var(--sombra);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+  }
+
+  figcaption strong {
+    color: var(--navy-900);
+    font-size: 1.05rem;
+  }
+
+  figcaption span {
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  .barras-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .barra-linha {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 12rem) 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .barra-nome {
+    font-size: 0.92rem;
+    color: var(--tinta-2);
+    line-height: 1.25;
+  }
+
+  .campeao .barra-nome {
+    color: var(--tinta);
+    font-weight: 650;
+  }
+
+  .barra-campeao {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--navy-100);
+    color: var(--navy-800);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+  }
+
+  .barra-trilho {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    border-left: 1px solid var(--eixo);
+    min-height: 26px;
+  }
+
+  .barra {
+    display: block;
+    height: 16px;
+    background: #8794a3;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .campeao .barra {
+    background: var(--azul);
+  }
+
+  .barra-valor {
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--tinta);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    .barra-linha {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

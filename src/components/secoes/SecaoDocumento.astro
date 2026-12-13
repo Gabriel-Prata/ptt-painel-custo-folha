@@ -1,0 +1,267 @@
+---
+import Secao from '../Secao.astro';
+import Icone from '../Icone.astro';
+import { ficha, pdf, linkPainel } from '../../data/site';
+
+const capitulos = [
+  'Contexto, problema e objetivos',
+  'A folha de pagamento: conceitos',
+  'O estudo do banco do Ergon',
+  'Extração e carga dos dados',
+  'O banco de dados e a API',
+  'As telas do painel',
+  'Publicação, segurança e operação',
+  'Previsão do custo',
+  'O assistente e o RAG',
+  'Relatórios e inflação',
+  'Qualidade e testes',
+  'Dados pessoais, segurança e governança',
+  'Resultados, limitações e próximos passos',
+];
+
+const apendices = ['Scripts de extração', 'Visões e funções do banco', 'Série mensal do custo'];
+---
+
+<Secao id="documento" numero="11" rotulo="Relatório completo" titulo="O relatório técnico completo">
+  <p class="lead" slot="lead">
+    Este site resume o relatório técnico do produto. O documento completo traz cada decisão com o motivo, as consultas de
+    extração, as visões do banco, as rotas da API, os testes e a série mensal do custo.
+  </p>
+
+  <div class="documento">
+    <div class="capa">
+      <span class="capa-icone"><Icone nome="documento" /></span>
+      <p class="capa-tipo">Relatório técnico do produto técnico-tecnológico</p>
+      <p class="capa-titulo">Painel do Custo da Folha de Pagamento do Poder Executivo do Tocantins</p>
+      <p class="capa-meta">PDF · {pdf.paginas} páginas · {pdf.tamanho}</p>
+      <div class="botoes">
+        <a class="botao botao-dourado" href={pdf.href} download={pdf.arquivo}>
+          <Icone nome="baixar" />
+          Baixar o PDF
+        </a>
+        <a class="botao botao-contorno" href={pdf.href} target="_blank" rel="noopener">
+          <Icone nome="olho" />
+          Abrir no navegador<span class="visualmente-oculto"> (abre em nova aba)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="sobre">
+      <p>
+        Os números da folha no relatório não foram digitados: o documento é gerado por um programa que consulta as mesmas
+        visões que o painel usa e escreve cada valor no lugar dele. Esta edição foi gerada em {pdf.edicao}, a partir da versão{" "}
+        <code>{pdf.versao}</code> do repositório, com 33 meses carregados (jan/2024 a set/2026). Os valores de setembro de
+        2026 são a referência do projeto, conferida ao centavo com os relatórios do sistema de folha e com a planilha da
+        Secretaria.
+      </p>
+      <p>
+        <strong>Dados pessoais.</strong> O banco do projeto só guarda totais por mês, folha, órgão e rubrica. Nenhum nome,
+        matrícula ou CPF de servidor sai do sistema de origem, e nenhum aparece no documento.
+      </p>
+      <div class="sumario">
+        <p class="sumario-titulo">Capítulos</p>
+        <ol>
+          {capitulos.map((c) => <li>{c}</li>)}
+        </ol>
+        <p class="sumario-titulo">Apêndices</p>
+        <ol class="apendices">
+          {apendices.map((a) => <li>{a}</li>)}
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">Equipe</h3>
+      <dl class="equipe">
+        <div>
+          <dt>Autores</dt>
+          <dd>{ficha.autores.join(', ')}</dd>
+        </div>
+        <div>
+          <dt>Orientador</dt>
+          <dd>{ficha.orientador}</dd>
+        </div>
+        <div>
+          <dt>Programa</dt>
+          <dd>{ficha.programa}, {ficha.universidade}</dd>
+        </div>
+        <div>
+          <dt>Linha de pesquisa</dt>
+          <dd>{ficha.linha}</dd>
+        </div>
+        <div>
+          <dt>Organização demandante</dt>
+          <dd>{ficha.demandante}</dd>
+        </div>
+      </dl>
+      <p class="texto-pequeno">O projeto é da equipe, e o crédito é compartilhado entre os três autores.</p>
+    </div>
+    <div>
+      <h3 class="sem-margem">O painel publicado</h3>
+      <p>
+        O painel roda no servidor do projeto e é de acesso restrito. O link abaixo já leva a chave de acesso da demonstração.
+      </p>
+      <a class="botao botao-primario" href={linkPainel} target="_blank" rel="noopener noreferrer">
+        <Icone nome="externo" />
+        Acessar o painel<span class="visualmente-oculto"> (abre em nova aba)</span>
+      </a>
+      <h3>Como citar</h3>
+      <p class="citar">
+        PRATA, Gabriel; LISBOA, Marcelo; CAMPOS, Thiago. <strong>Painel do Custo da Folha de Pagamento do Poder Executivo do
+        Tocantins</strong>: relatório técnico do produto técnico-tecnológico. Orientador: Diego Rodrigues. Palmas: Universidade
+        Federal do Tocantins, Mestrado Profissional em Governança e Transformação Digital, 2026.
+      </p>
+    </div>
+  </div>
+</Secao>
+
+<style>
+  .documento {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .documento {
+      grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    }
+  }
+
+  .capa {
+    background: var(--navy-800);
+    color: #fff;
+    border-radius: 14px;
+    padding: 1.6rem 1.5rem;
+    border-top: 6px solid var(--dourado);
+    box-shadow: var(--sombra-forte);
+  }
+
+  .capa-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 12%);
+    color: var(--dourado-claro);
+    margin-bottom: 1rem;
+  }
+
+  .capa-icone :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .capa-tipo {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c9d6e4;
+  }
+
+  .capa-titulo {
+    margin: 0 0 0.6rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .capa-meta {
+    margin: 0 0 1.25rem;
+    color: #c9d6e4;
+    font-size: 0.92rem;
+  }
+
+  .capa .botoes {
+    flex-direction: column;
+  }
+
+  .botao-contorno {
+    color: #fff;
+    border-color: rgb(255 255 255 / 55%);
+    background: transparent;
+  }
+
+  .botao-contorno:hover {
+    color: #fff;
+    border-color: #fff;
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .sobre p {
+    max-width: var(--largura-texto);
+  }
+
+  .sumario {
+    margin-top: 1.25rem;
+    padding: 1rem 1.2rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  .sumario-titulo {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .sumario ol {
+    columns: 2 16rem;
+    column-gap: 2rem;
+    margin: 0 0 0.9rem;
+    font-size: 0.94rem;
+  }
+
+  .sumario li {
+    break-inside: avoid;
+    margin: 0 0 0.25rem;
+  }
+
+  .sumario ol.apendices {
+    list-style: upper-alpha;
+    columns: auto;
+  }
+
+  .bloco {
+    margin-top: 2.5rem;
+  }
+
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .equipe {
+    margin: 0 0 0.75rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .equipe dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .equipe dd {
+    margin: 0.1rem 0 0;
+  }
+
+  .citar {
+    padding: 0.9rem 1rem;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+    font-size: 0.95rem;
+  }
+</style>

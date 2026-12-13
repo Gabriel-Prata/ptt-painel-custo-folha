@@ -1,0 +1,124 @@
+---
+import Secao from '../Secao.astro';
+import Figura from '../Figura.astro';
+import Numero from '../Numero.astro';
+import abaRelatorios from '../../assets/figuras/painel-relatorios.png';
+import resumoGeral from '../../assets/figuras/pdf-resumo-geral.png';
+import resumoMes from '../../assets/figuras/pdf-resumo-do-mes.png';
+import custoInflacao from '../../assets/figuras/painel-custo-e-inflacao.png';
+---
+
+<Secao id="relatorios" numero="08" rotulo="Relatórios e inflação" titulo="Relatórios com um clique e o custo contra a inflação">
+  <p class="lead" slot="lead">
+    Três entregas feitas a pedido da equipe para o uso pelo secretário: os relatórios do Ergon gerados pelo próprio painel,
+    um resumo do mês com uma análise em texto conferida número a número, e a comparação do custo da folha com o IPCA.
+  </p>
+
+  <div class="duas-colunas">
+    <div>
+      <h3 class="sem-margem">Os relatórios do Ergon, gerados pelo painel</h3>
+      <p>
+        O painel gera o Resumo geral (GTO0001R) e os Encargos sociais (GTO0002R) no mesmo formato do Ergon, a partir dos
+        lançamentos já carregados: com um clique, sem abrir o Ergon, para qualquer mês carregado, para uma folha ou para todas
+        as folhas do mês, e filtrados por órgão.
+      </p>
+      <p>
+        Um teste automático compara os relatórios com os PDFs do Ergon de setembro de 2026. Rendimentos (R$ 532.184.388,19),
+        descontos (R$ 201.222.537,14), contribuição do Estado (R$ 121.028.661,86) e do segurado (R$ 62.061.518,34) batem ao
+        centavo. Nas quantidades, 1.195 das 1.326 do Resumo geral (90,1%) saem exatas; as demais são um limite superior,
+        marcado com asterisco e explicado no próprio PDF.
+      </p>
+      <p>
+        O PDF gerado fica guardado e só é refeito quando mudam os dados do mês ou o layout: o segundo pedido do mesmo recorte
+        sai em poucos milissegundos.
+      </p>
+    </div>
+    <Figura
+      src={abaRelatorios}
+      alt="Aba Relatórios do painel, setembro de 2026: cartão do resumo do mês com análise e botão Gerar resumo, escolha da folha e cartões do Resumo geral e dos Encargos sociais no formato do Ergon, cada um com o botão Baixar PDF."
+      legenda="A aba Relatórios, com o resumo do mês e os dois relatórios no formato do Ergon."
+      sizes="(min-width: 1100px) 520px, (min-width: 900px) 45vw, 100vw"
+    />
+  </div>
+
+  <div class="duas-colunas bloco">
+    <div>
+      <h3 class="sem-margem">O resumo do mês, com análise</h3>
+      <p>
+        Um PDF de uma página junta os quadros que o secretário mais olha (custo do mês e variação, custo contra a inflação, os
+        órgãos e as rubricas que mais variaram, as folhas e a situação da conferência, e a previsão) e uma análise em texto.
+      </p>
+      <p>
+        A análise é escrita pelo mesmo modelo local do assistente, só com os números dos quadros, sem ferramentas e sem
+        acesso a mais nada. As instruções proíbem falar de tendência ou de causa que os números não mostrem, e o verificador
+        confere cada número do texto contra os quadros. Na análise de setembro de 2026, os 14 números do texto foram
+        conferidos.
+      </p>
+    </div>
+    <div class="galeria galeria-pdf">
+      <Figura
+        src={resumoGeral}
+        alt="Primeira página do Resumo geral gerado pelo painel para a folha normal de setembro de 2026, no layout do relatório do Ergon, com as rubricas de rendimento e as colunas de normal, diferença, devolução e total."
+        legenda="Resumo geral gerado pelo painel: os mesmos valores do relatório do Ergon."
+        sizes="(min-width: 1100px) 260px, (min-width: 700px) 25vw, 100vw"
+      />
+      <Figura
+        src={resumoMes}
+        alt="Resumo do mês de setembro de 2026 em PDF: a análise em texto no topo e, abaixo, os quadros de custo do mês, custo e inflação, órgãos e rubricas que mais variaram, folhas do mês e a previsão."
+        legenda="O resumo do mês em PDF, com a análise escrita pelo modelo local."
+        sizes="(min-width: 1100px) 260px, (min-width: 700px) 25vw, 100vw"
+      />
+    </div>
+  </div>
+
+  <h3>O custo contra a inflação</h3>
+  <p class="texto">
+    Uma pergunta natural do gestor é se a folha está crescendo mais que a inflação. O painel compara o custo com o IPCA, o
+    índice oficial de inflação calculado pelo IBGE, lido da API pública do Sidra (tabela 1737). O acumulado vem sempre da
+    razão entre os números-índices, e as comparações de 12 meses usam o mesmo mês do ano anterior, para dezembro ser
+    comparado com outro dezembro.
+  </p>
+  <div class="inflacao">
+    <Numero valor="+14,3%" rotulo="variação do custo da folha nos 12 meses até set/2026" />
+    <Numero valor="+4,6%" rotulo="IPCA acumulado no mesmo período" />
+    <Numero valor="+9,3%" rotulo="crescimento real do custo em 12 meses, acima da inflação" />
+    <Numero valor="+34,5%" rotulo="crescimento real desde jan/2024: de R$ 443,6 mi para R$ 674,9 mi (+52,1%), contra 13,1% de IPCA" />
+  </div>
+  <div class="duas-colunas bloco-pequeno">
+    <p class="texto">
+      <strong>Como ler.</strong> O IPCA mede os preços ao consumidor; não é um índice de salários. O crescimento da folha
+      acima dele reúne reajustes, progressões e promoções, novos servidores e o efeito de folhas extras. O painel avisa quando
+      um período começa ou termina em dezembro e o outro extremo não.
+    </p>
+    <Figura
+      src={custoInflacao}
+      alt="Quadro Custo e inflação da aba Histórico, de set/2025 a set/2026: custo em set/2025 de R$ 590.222.776,38, custo em set/2026 de R$ 674.881.434,84, variação do custo de +14,34%, IPCA acumulado de +4,58%, variação acima da inflação de +9,34% e custo de set/2025 corrigido pelo IPCA de R$ 617.232.125,70."
+      legenda="O quadro Custo e inflação da aba Histórico, de set/2025 a set/2026."
+      sizes="(min-width: 1100px) 520px, (min-width: 900px) 45vw, 100vw"
+    />
+  </div>
+</Secao>
+
+<style>
+  .sem-margem {
+    margin-top: 0;
+  }
+
+  .bloco {
+    margin-top: 2.5rem;
+  }
+
+  .bloco-pequeno {
+    margin-top: 1.5rem;
+  }
+
+  .galeria-pdf {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+
+  .inflacao {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/public-sans';
+import '../styles/global.css';
+import Menu from '../components/Menu.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { site, ficha, pdf, linkPainel } from '../data/site';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  semMenu?: boolean;
+}
+
+const { titulo = site.titulo, descricao = site.descricao, semMenu = false } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const imagemSocial = new URL('/og.png', Astro.site ?? site.url).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#12385e" />
+    <meta name="author" content={ficha.autores.join(', ')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.tituloCurto} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagemSocial} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Painel do Custo da Folha: a tela Custo do mês, com o custo total de setembro de 2026." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <div class="estrutura">
+      {!semMenu && <Menu />}
+      <div class="conteudo" data-conteudo>
+        <main id="conteudo" tabindex="-1">
+          <slot />
+        </main>
+        <footer class="rodape">
+          <div>
+            <p>
+              <strong>{site.tituloCurto} – SECAD/TO.</strong> Produto técnico-tecnológico do {ficha.programa}, {ficha.universidade}.{" "}
+              {ficha.local}.
+            </p>
+            <p>
+              {ficha.autores.join(', ')}. Orientação: {ficha.orientador}. O crédito é compartilhado entre os três autores.
+            </p>
+            <p>
+              Nenhum dado pessoal de servidor aparece neste site: só totais por mês, folha, órgão e rubrica.{" "}
+              <a href={pdf.href}>Relatório técnico completo (PDF)</a> ·{" "}
+              <a href={linkPainel} target="_blank" rel="noopener noreferrer">Painel publicado<span class="visualmente-oculto"> (abre em nova aba)</span></a>
+            </p>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <Lightbox />
+  </body>
+</html>

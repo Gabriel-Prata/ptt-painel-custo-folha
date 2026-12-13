@@ -1,0 +1,126 @@
+---
+// Composição do custo total de setembro de 2026: um todo em três partes (barra segmentada alta).
+import { brl, milhoes, pct } from '../lib/formato';
+
+const total = 674881434.84;
+const partes = [
+  { nome: 'Empenhar', valor: 544508423.69, cor: 'var(--azul)', texto: '#ffffff' },
+  { nome: 'Patronal', valor: 122323997.4, cor: 'var(--dourado)', texto: '#0b0b0b' },
+  { nome: 'Plansaúde de inativos', valor: 8049013.75, cor: 'var(--verde-agua)', texto: '#ffffff' },
+].map((p) => ({ ...p, parte: (p.valor / total) * 100 }));
+
+const descricao =
+  `Custo total de setembro de 2026, ${brl(total)}: ` +
+  partes.map((p) => `${p.nome}, ${milhoes(p.valor)} (${pct(p.parte)})`).join('; ') +
+  '.';
+---
+
+<figure class="composicao">
+  <figcaption>
+    <strong>Do que é feito o custo total: setembro de 2026, {milhoes(total)}</strong>
+    <span>Todas as folhas fechadas do mês e os 44 órgãos.</span>
+  </figcaption>
+  <div class="segmentos" role="img" aria-label={descricao}>
+    {
+      partes.map((p) => (
+        <span
+          class="segmento"
+          style={`flex-basis: ${p.parte}%; background: ${p.cor}; color: ${p.texto}`}
+          title={`${p.nome}: ${brl(p.valor)} (${pct(p.parte)})`}
+        >
+          {p.parte > 8 && <span class="segmento-rotulo">{pct(p.parte)}</span>}
+        </span>
+      ))
+    }
+  </div>
+  <ul class="composicao-legenda">
+    {
+      partes.map((p) => (
+        <li>
+          <span class="amostra" style={`background: ${p.cor}`} aria-hidden="true" />
+          <span>
+            <strong>{p.nome}</strong> {milhoes(p.valor)}
+            {p.parte < 8 && <> ({pct(p.parte)})</>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</figure>
+
+<style>
+  .composicao {
+    margin: 0;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    padding: 1.2rem 1.2rem 1.1rem;
+    box-shadow: var(--sombra);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 0.9rem;
+  }
+
+  figcaption strong {
+    color: var(--navy-900);
+    font-size: 1.05rem;
+  }
+
+  figcaption span {
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  .segmentos {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+  }
+
+  .segmento {
+    display: flex;
+    align-items: center;
+    min-width: 3px;
+    border-radius: 4px;
+    overflow: visible;
+  }
+
+  .segmento-rotulo {
+    padding-left: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .composicao-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.85rem 0 0;
+    font-size: 0.92rem;
+    color: var(--tinta-2);
+  }
+
+  .composicao-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .composicao-legenda strong {
+    color: var(--tinta);
+  }
+
+  .amostra {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+  }
+</style>

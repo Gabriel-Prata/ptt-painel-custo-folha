@@ -1,0 +1,177 @@
+---
+import Figura from '../Figura.astro';
+import Icone from '../Icone.astro';
+import Numero from '../Numero.astro';
+import { ficha, linkPainel, pdf } from '../../data/site';
+import custoDoMes from '../../assets/figuras/painel-custo-do-mes.png';
+
+const numeros = [
+  {
+    valor: 'R$ 674,9 mi',
+    rotulo: 'custo total da folha em set/2026, somando as 6 folhas fechadas do mês e os 44 órgãos',
+  },
+  { valor: '33 meses', rotulo: 'de dados extraídos do Ergon, de jan/2024 a set/2026' },
+  {
+    valor: 'Ao centavo',
+    rotulo: 'igualdade com os relatórios oficiais do Ergon e com a planilha do secretário no mês de referência',
+  },
+  { valor: '672 de 704', rotulo: 'conferências automáticas com o Ergon sem nenhuma diferença' },
+  { valor: '2,4%', rotulo: 'erro médio da previsão do custo um mês à frente, medido em meses passados' },
+  { valor: '49 de 49', rotulo: 'perguntas de teste respondidas certo pelo assistente local, sem número inventado' },
+];
+---
+
+<section id="inicio" class="secao inicio" aria-labelledby="inicio-titulo">
+  <div class="secao-interna">
+  <div class="abertura">
+    <p class="rotulo">Produto técnico-tecnológico · PPGGTD · UFT</p>
+    <h1 id="inicio-titulo">Painel do Custo da Folha de Pagamento do Poder Executivo do Tocantins</h1>
+    <p class="subtitulo">
+      Do Ergon ao painel: extração e conferência dos dados, base histórica, painel web, previsão do custo e assistente com
+      inteligência artificial local, para a Secretaria da Administração do Estado do Tocantins (SECAD/TO).
+    </p>
+    <div class="botoes">
+      <a class="botao botao-dourado" href={linkPainel} target="_blank" rel="noopener noreferrer">
+        <Icone nome="externo" />
+        Acessar o painel<span class="visualmente-oculto"> (abre em nova aba)</span>
+      </a>
+      <a class="botao botao-primario" href={pdf.href} download={pdf.arquivo}>
+        <Icone nome="baixar" />
+        Baixar o relatório técnico (PDF, {pdf.paginas} páginas)
+      </a>
+      <a class="botao botao-secundario" href="#fluxo">
+        <Icone nome="fluxo" />
+        Ver o fluxo
+      </a>
+    </div>
+    <p class="aviso-acesso">
+      <Icone nome="chave" />
+      O painel é de acesso restrito. O botão “Acessar o painel” já leva a chave de acesso da demonstração.
+    </p>
+  </div>
+
+  <Figura
+    src={custoDoMes}
+    alt="Tela Custo do mês do painel, com setembro de 2026: custo total de R$ 674,9 mi em destaque, cartões de custo da planilha, empenhar, patronal, líquido, Plansaúde de inativos e servidores, e o quadro de custo por folha."
+    legenda="A tela Custo do mês do painel publicado, com setembro de 2026, o mês de referência do projeto. Ela substitui a planilha que o secretário recebia."
+    prioridade
+    class="figura-abertura"
+  />
+
+  <div class="numeros" role="list" aria-label="Números principais">
+    {
+      numeros.map((n) => (
+        <div role="listitem">
+          <Numero valor={n.valor} rotulo={n.rotulo} />
+        </div>
+      ))
+    }
+  </div>
+
+  <dl class="ficha cartao">
+    <div>
+      <dt>Autores</dt>
+      <dd>{ficha.autores.join(', ')}</dd>
+    </div>
+    <div>
+      <dt>Orientador</dt>
+      <dd>{ficha.orientador}</dd>
+    </div>
+    <div>
+      <dt>Organização demandante</dt>
+      <dd>{ficha.demandante}</dd>
+    </div>
+    <div>
+      <dt>Linha de pesquisa</dt>
+      <dd>{ficha.linha}</dd>
+    </div>
+    <div>
+      <dt>Tipo de produto</dt>
+      <dd>{ficha.tipo}</dd>
+    </div>
+    <div>
+      <dt>Programa</dt>
+      <dd>{ficha.programa}, {ficha.universidade}. {ficha.local}.</dd>
+    </div>
+  </dl>
+  </div>
+</section>
+
+<style>
+  .inicio {
+    border-top: 0;
+    background:
+      radial-gradient(1200px 400px at 85% -10%, rgb(200 150 30 / 10%), transparent 60%),
+      linear-gradient(180deg, #ffffff 0, var(--plano) 100%);
+  }
+
+  .abertura {
+    padding-top: 0.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.3rem + 2.8vw, 3.35rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    max-width: 22ch;
+  }
+
+  .subtitulo {
+    margin: 1.1rem 0 1.6rem;
+    font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
+    color: var(--tinta-2);
+    max-width: 62ch;
+  }
+
+  .aviso-acesso {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--tinta-3);
+  }
+
+  .aviso-acesso :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--dourado);
+  }
+
+  .inicio :global(.figura-abertura) {
+    margin-top: 2.4rem;
+  }
+
+  .inicio :global(.figura-abertura .figura-moldura) {
+    box-shadow: var(--sombra-forte);
+  }
+
+  .numeros {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    margin-top: 2.5rem;
+  }
+
+  .ficha {
+    display: grid;
+    gap: 1rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    margin: 1.5rem auto 0;
+  }
+
+  .ficha dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-3);
+  }
+
+  .ficha dd {
+    margin: 0.15rem 0 0;
+    color: var(--tinta);
+  }
+</style>
