@@ -24,7 +24,7 @@ export const pdf = {
 
 export const ficha = {
   autores: ['Gabriel Prata', 'Marcelo Lisboa', 'Thiago Campos'],
-  orientador: 'Prof. Diego Rodrigues',
+  orientador: 'Prof. Dr. Gentil Veloso Barbosa',
   programa: 'Mestrado Profissional em Governança e Transformação Digital (PPGGTD)',
   universidade: 'Universidade Federal do Tocantins (UFT)',
   linha: 'Modelagem Computacional para Transformação Digital',

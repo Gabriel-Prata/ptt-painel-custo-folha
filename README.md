@@ -5,7 +5,7 @@ Site de entrega e documentação do produto técnico-tecnológico **Painel do Cu
 - **Site:** https://ptt.ogprata.com.br
 - **Relatório técnico completo (PDF, 110 páginas):** [`public/painel-custo-folha_relatorio-tecnico.pdf`](public/painel-custo-folha_relatorio-tecnico.pdf)
 
-**Autores:** Gabriel Prata, Marcelo Lisboa e Thiago Campos · **Orientador:** Prof. Diego Rodrigues · **Linha de pesquisa:** Modelagem Computacional para Transformação Digital.
+**Autores:** Gabriel Prata, Marcelo Lisboa e Thiago Campos · **Orientador:** Prof. Dr. Gentil Veloso Barbosa · **Linha de pesquisa:** Modelagem Computacional para Transformação Digital.
 
 O site resume o relatório técnico: o problema, os objetivos e o método, o fluxo do Ergon ao painel, o estudo e a conferência dos dados, as telas do painel, a previsão do custo, o assistente com inteligência artificial local, os relatórios, a qualidade e a segurança, os resultados e as referências. Todos os números vêm do relatório; nenhum dado pessoal de servidor aparece no site.
 
